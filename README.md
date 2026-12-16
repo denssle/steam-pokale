@@ -59,3 +59,7 @@ Rauchtest, dann per rsync auf den Uberspace und Neustart. Online unter
 - `STEAM_API_KEY` steht nur auf dem Server in `~/etc/steam-pokale.env` (0600), lokal in `.env`.
   Fehlt er, verschwindet der Login-Knopf. Neue Runden gehen dann nicht, geteilte Links schon.
 - Secrets: `UBERSPACE_HOST`, `UBERSPACE_USER`, `DEPLOY_KEY_PRIVATE`.
+
+## Lizenz
+
+MIT, siehe `LICENSE`. Privates Spaßprojekt, gehört nicht zu Valve oder Steam.

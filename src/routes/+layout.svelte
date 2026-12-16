@@ -2,6 +2,7 @@
 	import '@fontsource/alfa-slab-one/400.css';
 	import '@fontsource-variable/archivo';
 	import '../app.css';
+	import Satz from '#lib/Satz.svelte';
 	import { page } from '$app/state';
 	import { TEXTE } from '#lib/texte/index.js';
 
@@ -26,6 +27,7 @@
 
 <footer class="band">
 	<p>{t.fuss}</p>
+	<p><Satz text={t.quellcode} href="https://github.com/denssle/steam-pokale" /></p>
 	<form method="POST" action="/sprache">
 		<input type="hidden" name="zurueck" value={page.url.pathname + page.url.search} />
 		{#if data.sprache === 'de'}
@@ -58,6 +60,9 @@
 	}
 	footer p {
 		max-width: 70ch;
+	}
+	footer p + p {
+		margin-top: 10px;
 	}
 	footer form {
 		margin-top: 16px;
