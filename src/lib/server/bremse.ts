@@ -10,6 +10,8 @@ export class Bremse {
 		if (jetzt - this.#beginn >= this.fenster) {
 			this.#beginn = jetzt;
 			this.#gezaehlt.clear();
+			// Adressen nicht länger behalten als nötig, auch wenn niemand mehr vorbeikommt.
+			setTimeout(() => this.#gezaehlt.clear(), this.fenster).unref();
 		}
 		const bisher = this.#gezaehlt.get(schluessel) ?? 0;
 		if (bisher >= grenze) return false;

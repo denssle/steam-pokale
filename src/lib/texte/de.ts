@@ -20,7 +20,8 @@ export const de = {
 	anmeldung: 'Anmeldung',
 	zuDenFreunden: 'Zu deinen Freunden',
 	verleihen: 'Pokale verleihen',
-	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im Arbeitsspeicher. Profilbilder holt unser Server, dein Browser spricht dafür nicht mit Steam. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt. Wer die Sprache umstellt, bekommt eins, das sich das ein Jahr lang merkt.',
+	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur öffentliche Rückblicke und vergessen sie nach höchstens einer Stunde.',
+	datenschutzLink: 'Datenschutz & Kontakt',
 	quellcode: 'Nachsehen, was wir hier treiben: [Quellcode auf GitHub]',
 
 	fehlerseite: {
@@ -33,6 +34,59 @@ export const de = {
 			erklaerung: 'Das war unser Fehler, nicht deiner. Versuch es gleich noch mal.'
 		},
 		zurueck: 'Zur Startseite'
+	},
+
+	datenschutz: {
+		titel: 'Datenschutz & Kontakt',
+		vorspann: 'Kein Tracking, keine Werbung, keine Datenbank. Hier steht, was trotzdem passiert.',
+		kontakt: 'Wer dahintersteckt',
+		kontaktText:
+			'Das ist ein privates Spaßprojekt ohne Einnahmen. Bei Fragen, Beschwerden oder Lob schreib einfach eine E-Mail.',
+		abschnitte: [
+			{
+				titel: 'Was wir bei Steam nachsehen',
+				href: 'https://store.steampowered.com/replay',
+				absaetze: [
+					'Für eine Runde fragen wir bei Steam den Rückblick, den Namen und das Profilbild der Leute ab. Das sind nur Daten, die bei Steam öffentlich sind. Spielzeiten, Spiele und Erfolge zeigen wir dann allen, die den Link zur Runde haben.',
+					'Wenn du dich anmeldest, fragen wir zusätzlich deine Freundesliste ab und sehen nach, wer den Rückblick freigegeben hat. Wer es nicht getan hat, steht nur für dich sichtbar auf der Freundesseite.',
+					'Das alles liegt nur im Arbeitsspeicher und ist nach höchstens einer Stunde weg. Bei einer Anfrage an Steam geben wir nur SteamIDs und Kennungen von Bildern und Spielen weiter, nichts über dich als Besucher.'
+				]
+			},
+			{
+				titel: 'Du willst hier nicht auftauchen?',
+				href: 'https://store.steampowered.com/replay',
+				absaetze: [
+					'Stell deinen Rückblick auf [Steam Replay] auf „Nur Freunde“ oder „Privat“. Spätestens nach einer Stunde zeigen wir ihn nicht mehr, auch nicht in alten Runden. Dein Name und dein Bild können in einer Runde weiter auftauchen, wenn jemand den Link mit deiner SteamID öffnet.'
+				]
+			},
+			{
+				titel: 'Anmeldung und Cookies',
+				href: 'https://store.steampowered.com/privacy_agreement/',
+				absaetze: [
+					'Wer nur vorbeischaut, bekommt kein Cookie. Deshalb gibt es auch kein Banner.',
+					'Beim Anmelden schicken wir dich zu Steam. Dein Passwort sieht nur Steam, wir erfahren nur deine SteamID. Dort gilt die [Datenschutzerklärung von Valve].',
+					'Dabei entstehen zwei Cookies: eines für den Weg zu Steam und zurück, das nach zehn Minuten verfällt, und eines, das dich zwölf Stunden angemeldet hält. So lange merkt sich unser Server deine SteamID im Arbeitsspeicher. Beim Abmelden löschen wir beides sofort.',
+					'Stellst du die Sprache um, merkt sich das ein drittes Cookie ein Jahr lang. Spitznamen speichert dein Browser bei sich, wir bekommen sie nie.'
+				]
+			},
+			{
+				titel: 'IP-Adresse und Server',
+				href: 'https://uberspace.de/de/about/privacy/',
+				absaetze: [
+					'Deine IP-Adresse brauchen wir, um dir die Seite zu schicken. Außerdem zählen wir damit höchstens eine Minute lang mit, wie oft du Anfragen an Steam auslöst, damit niemand die Seite lahmlegt. Danach ist sie vergessen.',
+					'Die Seite läuft bei Uberspace. Uberspace kürzt IP-Adressen in seinen Logs, mehr dazu in der [Datenschutzerklärung von Uberspace]. Geht bei uns etwas schief, schreiben wir nur die Fehlermeldung mit, ohne SteamID und ohne IP-Adresse.'
+				]
+			},
+			{
+				titel: 'Deine Rechte',
+				href: 'https://github.com/denssle/steam-pokale',
+				absaetze: [
+					'Du kannst Auskunft, Berichtigung, Löschung oder eine Einschränkung verlangen und der Verarbeitung widersprechen. Eine E-Mail genügt. Beschweren kannst du dich auch bei einer Datenschutz-Aufsichtsbehörde.',
+					'Rechtsgrundlage ist unser berechtigtes Interesse, eine kleine Seite zum Vergleichen öffentlicher Rückblicke anzubieten und am Laufen zu halten (Art. 6 Abs. 1 Buchst. f DSGVO).',
+					'Du musst uns das alles nicht glauben: Der [Quellcode] ist öffentlich.'
+				]
+			}
+		]
 	},
 
 	start: {

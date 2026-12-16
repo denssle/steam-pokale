@@ -26,10 +26,9 @@ export function beendeAnmeldung(cookies: Cookies): string | undefined {
 }
 
 export function starteSitzung(cookies: Cookies, steamid: string): void {
-	const jetzt = Date.now();
-	for (const [token, s] of sitzungen) if (s.bis < jetzt) sitzungen.delete(token);
 	const token = zufall();
-	sitzungen.set(token, { steamid, bis: jetzt + DAUER_S * 1000 });
+	sitzungen.set(token, { steamid, bis: Date.now() + DAUER_S * 1000 });
+	setTimeout(() => sitzungen.delete(token), DAUER_S * 1000).unref();
 	cookies.set(COOKIE, token, optionen(DAUER_S));
 }
 

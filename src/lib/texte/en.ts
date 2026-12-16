@@ -25,7 +25,8 @@ export const en: Texte = {
 	anmeldung: 'Sign in',
 	zuDenFreunden: 'Go to your friends',
 	verleihen: 'Hand out trophies',
-	fuss: 'A private just-for-fun project, not affiliated with Valve or Steam. We only read Replays whose owners have set them to “Public”, and keep them in memory for an hour at most. Our server fetches the profile pictures, so your browser doesn’t talk to Steam for them. Signing in sets a cookie that expires after twelve hours. Switching the language sets one that remembers your choice for a year.',
+	fuss: 'A private just-for-fun project, not affiliated with Valve or Steam. We only read public Replays and forget them after an hour at most.',
+	datenschutzLink: 'Privacy & contact',
 	quellcode: 'See what we’re up to: [source code on GitHub]',
 
 	fehlerseite: {
@@ -38,6 +39,59 @@ export const en: Texte = {
 			erklaerung: 'That was our fault, not yours. Try again in a moment.'
 		},
 		zurueck: 'Back to the start'
+	},
+
+	datenschutz: {
+		titel: 'Privacy & contact',
+		vorspann: 'No tracking, no ads, no database. Here’s what happens anyway.',
+		kontakt: 'Who’s behind this',
+		kontaktText:
+			'This is a private just-for-fun project that makes no money. For questions, complaints or praise, just send an email.',
+		abschnitte: [
+			{
+				titel: 'What we look up on Steam',
+				href: 'https://store.steampowered.com/replay',
+				absaetze: [
+					'For a round, we ask Steam for people’s Replay, name and profile picture. We only get data that is public on Steam. Playtimes, games and achievements are then visible to everyone who has the link to the round.',
+					'If you sign in, we also fetch your friends list and check who has made their Replay public. Anyone who hasn’t is listed on the friends page, where only you can see it.',
+					'All of this is kept in memory only and is gone after an hour at most. When we ask Steam, we only pass on SteamIDs and the identifiers of pictures and games, nothing about you as a visitor.'
+				]
+			},
+			{
+				titel: 'Don’t want to show up here?',
+				href: 'https://store.steampowered.com/replay',
+				absaetze: [
+					'Set your Replay to “Friends Only” or “Private” on [Steam Replay]. Within an hour we’ll stop showing it, even in old rounds. Your name and picture can still appear in a round if someone opens a link containing your SteamID.'
+				]
+			},
+			{
+				titel: 'Signing in and cookies',
+				href: 'https://store.steampowered.com/privacy_agreement/',
+				absaetze: [
+					'If you’re just looking around, you get no cookies. That’s why there’s no banner either.',
+					'To sign in, we send you to Steam. Only Steam sees your password, all we learn is your SteamID. While you’re there, [Valve’s privacy policy] applies.',
+					'This creates two cookies: one for the trip to Steam and back, which expires after ten minutes, and one that keeps you signed in for twelve hours. For that long, our server keeps your SteamID in memory. We delete both as soon as you sign out.',
+					'If you switch the language, a third cookie remembers that for a year. Nicknames are stored by your own browser, we never get them.'
+				]
+			},
+			{
+				titel: 'IP address and server',
+				href: 'https://uberspace.de/en/about/privacy/',
+				absaetze: [
+					'We need your IP address to send you the page. We also use it to count, for one minute at most, how many requests to Steam you trigger, so that nobody can bring the site down. After that it’s forgotten.',
+					'The site is hosted by Uberspace. Uberspace shortens IP addresses in its logs, see [Uberspace’s privacy policy]. If something goes wrong on our side, we only log the error message, without SteamID or IP address.'
+				]
+			},
+			{
+				titel: 'Your rights',
+				href: 'https://github.com/denssle/steam-pokale',
+				absaetze: [
+					'You can ask for access, correction, deletion or restriction, and you can object to the processing. An email is enough. You can also complain to a data protection authority.',
+					'The legal basis is our legitimate interest in offering and running a small site for comparing public Replays (Art. 6(1)(f) GDPR).',
+					'You don’t have to take our word for any of this: the [source code] is public.'
+				]
+			}
+		]
 	},
 
 	start: {

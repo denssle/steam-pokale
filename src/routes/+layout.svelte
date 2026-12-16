@@ -47,6 +47,7 @@
 
 <footer class="band">
 	<p>{t.fuss}</p>
+	<p><a class="rechtliches" href="/datenschutz">{t.datenschutzLink}</a></p>
 	<p><Satz text={t.quellcode} href="https://github.com/denssle/steam-pokale" /></p>
 	<form method="POST" action="/sprache">
 		<input type="hidden" name="zurueck" value={page.url.pathname + page.url.search} />
@@ -86,6 +87,9 @@
 	}
 	footer p + p {
 		margin-top: 10px;
+	}
+	.rechtliches {
+		padding-block: 15px;
 	}
 	footer form {
 		margin-top: 16px;
