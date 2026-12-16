@@ -53,6 +53,13 @@ describe('Pokale', () => {
 		expect(pokal('linux', mit(0.003))).toBeUndefined();
 		expect(pokal('linux', mit(0.01))).toBeDefined();
 	});
+	it('kennen Badges aus dem Rückblick', () => {
+		const mit = (badges_earned: number) =>
+			wandleUm(`b${badges_earned}`, 'B', { playtime_stats: { by_numbers: { badges_earned } } });
+		expect(pokal('badges', [mit(3), mit(7), leer])?.gewinner).toEqual([
+			{ steamid: 'b7', begruendung: expect.stringContaining('7 Badges') }
+		]);
+	});
 	it('zählen Demos nicht als Spiele', () => {
 		const demos = biggi.spiele.map((s) => ({ ...s, demo: true }));
 		expect(spielezahl({ ...biggi, spiele: [...schorsch.spiele, ...demos] })).toBe(4);

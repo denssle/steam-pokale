@@ -25,7 +25,12 @@ export interface SteamStats {
 		}[];
 		summary_stats?: { total_achievements?: number; total_rare_achievements?: number };
 		tag_stats?: { stats?: { tag_id: number; tag_weight?: number }[] };
-		by_numbers?: { gifts_sent?: number; written_reviews?: number; forum_posts?: number };
+		by_numbers?: {
+			gifts_sent?: number;
+			badges_earned?: number;
+			written_reviews?: number;
+			forum_posts?: number;
+		};
 	};
 }
 
@@ -61,6 +66,7 @@ export function wandleUm(steamid: string, name: string, stats: SteamStats): Ruec
 		erfolge: p.summary_stats?.total_achievements ?? 0,
 		selteneErfolge: p.summary_stats?.total_rare_achievements ?? 0,
 		geschenke: p.by_numbers?.gifts_sent ?? 0,
+		badges: p.by_numbers?.badges_earned ?? 0,
 		beitraege: (p.by_numbers?.written_reviews ?? 0) + (p.by_numbers?.forum_posts ?? 0),
 		anteilLinux:
 			((t.linux_playtime_percentagex100 ?? 0) +

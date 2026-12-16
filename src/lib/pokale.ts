@@ -109,6 +109,11 @@ export const REGELN: PokalRegel[] = [
 		begruendung: (r, t) => t.pokale.geschenke.text(r.geschenke)
 	},
 	{
+		id: 'badges',
+		wert: (r) => r.badges,
+		begruendung: (r, t) => t.pokale.badges.text(r.badges)
+	},
+	{
 		id: 'linux',
 		wert: (r) => abEinemProzent(r.anteilLinux),
 		begruendung: (r, t) => t.pokale.linux.text(r.anteilLinux)

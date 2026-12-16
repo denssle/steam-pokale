@@ -22,6 +22,7 @@ function person(
 		erfolge: 0,
 		selteneErfolge: 0,
 		geschenke: 0,
+		badges: 0,
 		beitraege: 0,
 		anteilLinux: 0,
 		anteilController: 0,
@@ -71,6 +72,7 @@ export const TESTRUNDE: Rueckblick[] = [
 		serie: 9,
 		erfolge: 143,
 		selteneErfolge: 21,
+		badges: 4,
 		beitraege: 6,
 		anteilController: 0.71
 	}),

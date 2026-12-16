@@ -202,6 +202,7 @@ export const en: Texte = {
 		liebling: 'Favourite game',
 		rang: ordnungszahl,
 		tage: (n) => `${zahl(n)} d`,
+		lieblingszeit: (sekunden, anteil) => `${dauer(sekunden)}, ${prozent(anteil)} of playtime`,
 		mehr: (serie, erfolge, liebling) =>
 			[
 				`Streak: ${anzahl(serie, 'day', 'days')}`,
@@ -285,6 +286,11 @@ export const en: Texte = {
 			titel: 'Christmas Miracle',
 			wofuer: 'Most games given away',
 			text: (n) => `${anzahl(n, 'gift', 'gifts')} sent. Everyone be nice to them.`
+		},
+		badges: {
+			titel: 'Chest Full of Medals',
+			wofuer: 'Most new badges',
+			text: (n) => `${anzahl(n, 'badge', 'badges')} earned. You can hear them coming.`
 		},
 		linux: {
 			titel: 'Order of the Penguin',

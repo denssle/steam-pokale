@@ -56,7 +56,13 @@ export const load: PageServerLoad = async ({ url, locals, cookies, request }) =>
 					spiele: spielezahl(r),
 					serie: r.serie,
 					erfolge: r.erfolge,
-					liebling: liebling ? (namen[liebling.appid] ?? null) : null
+					liebling: liebling
+						? {
+								name: namen[liebling.appid] ?? t.spiel(liebling.appid),
+								sekunden: liebling.sekunden,
+								anteil: r.sekunden ? liebling.sekunden / r.sekunden : 0
+							}
+						: null
 				};
 			})
 			.sort((a, b) => b.sekunden - a.sekunden),

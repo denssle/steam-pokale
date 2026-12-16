@@ -200,6 +200,8 @@ export const de = {
 		liebling: 'Lieblingsspiel',
 		rang: (n: number) => `${n}.`,
 		tage: (n: number) => `${zahl(n)} T.`,
+		lieblingszeit: (sekunden: number, anteil: number) =>
+			`${dauer(sekunden)}, ${prozent(anteil)} der Spielzeit`,
 		mehr: (serie: number, erfolge: number, liebling: string | null) =>
 			[
 				`Serie: ${anzahl(serie, 'Tag', 'Tage')}`,
@@ -286,6 +288,11 @@ export const de = {
 			wofuer: 'Meiste verschenkte Spiele',
 			text: (n: number) =>
 				`${anzahl(n, 'Geschenk', 'Geschenke')} verschickt. Bitte alle mal nett sein.`
+		},
+		badges: {
+			titel: 'Lametta am Revers',
+			wofuer: 'Meiste neue Badges',
+			text: (n: number) => `${anzahl(n, 'Badge', 'Badges')} verdient. Das klimpert beim Gehen.`
 		},
 		linux: {
 			titel: 'Pinguin am Bande',

@@ -109,11 +109,23 @@
 								<td class="z">{t.f.zahl(p.spiele)}</td>
 								<td class="z">{t.runde.tage(p.serie)}</td>
 								<td class="z">{t.f.zahl(p.erfolge)}</td>
-								<td class="breit">{p.liebling ?? '–'}</td>
+								<td class="breit">
+									{#if p.liebling}{p.liebling.name}
+										<small>
+											{t.runde.lieblingszeit(p.liebling.sekunden, p.liebling.anteil)}
+										</small>{:else}–{/if}
+								</td>
 							</tr>
 							<!-- Auf schmalen Bildschirmen statt der letzten drei Spalten -->
 							<tr class="mehr">
-								<td></td><td colspan="3">{t.runde.mehr(p.serie, p.erfolge, p.liebling)}</td>
+								<td></td><td colspan="3">
+									{t.runde.mehr(
+										p.serie,
+										p.erfolge,
+										p.liebling &&
+											`${p.liebling.name} (${t.runde.lieblingszeit(p.liebling.sekunden, p.liebling.anteil)})`
+									)}
+								</td>
 							</tr>
 						{/each}
 					</tbody>
@@ -282,6 +294,11 @@
 	}
 	.breit {
 		padding-left: 14px;
+	}
+	.breit small {
+		display: block;
+		font-size: 0.88rem;
+		color: var(--leise);
 	}
 	.platz {
 		font-family: var(--titel);

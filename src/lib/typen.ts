@@ -22,6 +22,8 @@ export interface Rueckblick {
 	erfolge: number;
 	selteneErfolge: number;
 	geschenke: number;
+	/** In diesem Jahr verdiente Badges */
+	badges: number;
 	/** Rezensionen und Forenbeiträge */
 	beitraege: number;
 	/** Anteile an der Spielzeit, 0 bis 1 */
