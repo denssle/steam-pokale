@@ -3,11 +3,14 @@
 	import '@fontsource-variable/archivo';
 	import '../app.css';
 	import Satz from '#lib/Satz.svelte';
+	import { onMount } from 'svelte';
+	import { spitznamen } from '#lib/spitznamen.svelte.js';
 	import { page } from '$app/state';
 	import { TEXTE } from '#lib/texte/index.js';
 
 	let { children, data } = $props();
 	const t = $derived(TEXTE[data.sprache]);
+	onMount(() => spitznamen.lade());
 	// Start- und Freundesseite haben ihre eigenen Knöpfe, überall sonst steht er oben.
 	const eigenerKnopf = $derived(!page.error && ['/', '/freunde'].includes(page.url.pathname));
 </script>

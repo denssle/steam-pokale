@@ -1,12 +1,15 @@
 <script lang="ts">
+	import Name from '#lib/Name.svelte';
 	import Pokal from '#lib/Pokal.svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
 	import Satz from '#lib/Satz.svelte';
+	import { spitznamen } from '#lib/spitznamen.svelte.js';
 	import { TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
 	const t = $derived(TEXTE[data.sprache]);
+	const nenne = (p: { steamid: string; name: string }) => spitznamen.von(p.steamid) ?? p.name;
 	let kopiert = $state(false);
 
 	const wer = $derived(new Map(data.leute.map((p) => [p.steamid, p])));
@@ -30,7 +33,7 @@
 	<h1>{t.runde.titel(data.jahr)}</h1>
 	<p class="unter">
 		{#if data.leute.length}
-			{t.runde.angetreten(data.leute.map((p) => p.name))}
+			{t.runde.angetreten(data.leute.map(nenne))}
 		{:else}
 			{t.runde.niemand}
 		{/if}
@@ -46,12 +49,12 @@
 			{#each data.fehlende as f (f.steamid)}
 				<li>
 					{#if f.status === 'privat'}
-						<strong>{f.name}</strong><Satz
+						<strong><Name steamid={f.steamid} name={f.name} /></strong><Satz
 							text={t.runde.privat}
 							href="https://store.steampowered.com/replay"
 						/>
 					{:else}
-						<strong>{f.name}</strong>{t.runde.fehler}
+						<strong><Name steamid={f.steamid} name={f.name} /></strong>{t.runde.fehler}
 					{/if}
 				</li>
 			{/each}
@@ -80,7 +83,10 @@
 					{#each data.leute as p, i (p.steamid)}
 						<tr>
 							<td class="platz">{t.runde.rang(i + 1)}</td>
-							<td class="name"><Wimpel name={p.name} farbe={p.farbe} /> {p.name}</td>
+							<td class="name">
+								<Wimpel name={nenne(p)} farbe={p.farbe} />
+								<Name steamid={p.steamid} name={p.name} />
+							</td>
 							<td class="z">{t.f.dauer(p.sekunden)}</td>
 							<td class="z">{t.f.zahl(p.spiele)}</td>
 							<td class="z">{t.runde.tage(p.serie)}</td>
@@ -106,7 +112,10 @@
 						<p class="wofuer">{p.wofuer}</p>
 						{#each p.gewinner as g (g.steamid)}
 							{@const person = wer.get(g.steamid)!}
-							<p class="sieger"><Wimpel name={person.name} farbe={person.farbe} /> {person.name}</p>
+							<p class="sieger">
+								<Wimpel name={nenne(person)} farbe={person.farbe} />
+								<Name steamid={person.steamid} name={person.name} />
+							</p>
 							<p>{g.begruendung}</p>
 						{/each}
 					</div>
@@ -115,7 +124,7 @@
 		</ul>
 		{#if leerAus.length}
 			<p class="trost">
-				{t.runde.trost(leerAus.map((p) => p.name))}
+				{t.runde.trost(leerAus.map(nenne))}
 			</p>
 		{/if}
 	</section>
@@ -139,11 +148,11 @@
 				<div>
 					<h2>{data.kulturschock ? titel : t.runde.geschmackstest}</h2>
 					<p class="duo">
-						<Wimpel name={a.name} farbe={a.farbe} gross />
-						<Wimpel name={b.name} farbe={b.farbe} gross />
+						<Wimpel name={nenne(a)} farbe={a.farbe} gross />
+						<Wimpel name={nenne(b)} farbe={b.farbe} gross />
 						<strong>{t.f.prozent(paar.aehnlichkeit)}</strong>
 					</p>
-					<p>{t.runde.aehnlich(a.name, b.name)}</p>
+					<p>{t.runde.aehnlich(nenne(a), nenne(b))}</p>
 				</div>
 			{/each}
 		</div>
@@ -162,8 +171,8 @@
 							{#each g.spieler as s (s.steamid)}
 								{@const person = wer.get(s.steamid)!}
 								<span class="anteil">
-									<Wimpel name={person.name} farbe={person.farbe} />
-									{person.name}: {t.f.dauer(s.sekunden)}
+									<Wimpel name={nenne(person)} farbe={person.farbe} />
+									<Name steamid={person.steamid} name={person.name} />: {t.f.dauer(s.sekunden)}
 								</span>
 							{/each}
 						</p>

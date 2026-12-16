@@ -1,8 +1,10 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
+	import Name from '#lib/Name.svelte';
 	import Satz from '#lib/Satz.svelte';
 	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
+	import { HOECHSTLAENGE, spitznamen } from '#lib/spitznamen.svelte.js';
 	import { TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
@@ -11,6 +13,8 @@
 	const PLAETZE = HOECHSTENS - 1;
 	let gewaehlt = $state(untrack(() => data.offen.slice(0, PLAETZE).map((f) => f.steamid)));
 	let kopiert = $state(false);
+	/** Wessen Spitzname gerade bearbeitet wird */
+	let offen = $state<string | null>(null);
 	const zuViele = $derived(gewaehlt.length > PLAETZE);
 
 	async function kopiere() {
@@ -53,13 +57,48 @@
 						<li>
 							<label>
 								<input type="checkbox" name="p" value={f.steamid} bind:group={gewaehlt} />
-								<Wimpel name={f.name} farbe={FARBEN[i % FARBEN.length]} />
-								<span class="name">{f.name}</span>
+								<Wimpel
+									name={spitznamen.von(f.steamid) ?? f.name}
+									farbe={FARBEN[i % FARBEN.length]}
+								/>
+								<span class="name"><Name steamid={f.steamid} name={f.name} /></span>
 								<span class="zeit">{t.f.dauer(f.sekunden)}</span>
 							</label>
+							<button
+								type="button"
+								class="stift"
+								aria-label={t.freunde.spitznameFuer(f.name)}
+								title={t.freunde.spitzname}
+								aria-expanded={offen === f.steamid}
+								onclick={() => (offen = offen === f.steamid ? null : f.steamid)}
+							>
+								<svg viewBox="0 0 20 20" aria-hidden="true">
+									<path d="m3 17 1-4L14 3l3 3L7 16z" />
+								</svg>
+							</button>
+							{#if offen === f.steamid}
+								<!-- Ohne name-Attribut: So schickt das Formular den Spitznamen nicht mit. -->
+								<input
+									class="spitzname"
+									type="text"
+									maxlength={HOECHSTLAENGE}
+									autocomplete="off"
+									aria-label={t.freunde.spitznameFuer(f.name)}
+									placeholder={t.freunde.spitzname}
+									value={spitznamen.von(f.steamid) ?? ''}
+									oninput={(e) => spitznamen.setze(f.steamid, e.currentTarget.value)}
+									onkeydown={(e) => {
+										if (e.key !== 'Enter' && e.key !== 'Escape') return;
+										e.preventDefault();
+										offen = null;
+									}}
+									{@attach (feld) => feld.focus()}
+								/>
+							{/if}
 						</li>
 					{/each}
 				</ul>
+				<p class="leise">{t.freunde.spitznamenHinweis}</p>
 				{#if zuViele}<p class="meldung" role="alert">
 						{t.freunde.zuViele(gewaehlt.length - PLAETZE)}
 					</p>{/if}
@@ -115,12 +154,48 @@
 		grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
 		column-gap: 36px;
 	}
+	li {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		border-bottom: 1px solid var(--linie);
+	}
+	.stift {
+		flex: none;
+		width: 44px;
+		min-height: 44px;
+		justify-content: center;
+		margin-left: 6px;
+		padding: 0;
+		background: none;
+		border: 0;
+		color: var(--leise);
+	}
+	.stift:hover,
+	.stift[aria-expanded='true'] {
+		color: var(--tinte);
+		background: var(--linie);
+	}
+	.stift svg {
+		width: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linejoin: round;
+	}
+	.spitzname {
+		margin-bottom: 10px;
+	}
+	.leise {
+		color: var(--leise);
+		margin-bottom: 18px;
+	}
 	label {
+		flex: 1;
 		display: flex;
 		align-items: center;
 		gap: 12px;
 		min-height: 52px;
-		border-bottom: 1px solid var(--linie);
 		cursor: pointer;
 	}
 	input[type='checkbox'] {

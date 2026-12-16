@@ -59,6 +59,10 @@ export const en: Texte = {
 		offen: (n) => `${anzahl(n, 'friend has', 'friends have')} gone public`,
 		gesetzt: (plaetze) => `You’re in. There’s room for up to ${plaetze} more.`,
 		zuViele: (n) => `Too many. Take ${n} back out.`,
+		spitzname: 'Nickname',
+		spitznameFuer: (name) => `Nickname for ${name}`,
+		spitznamenHinweis:
+			'Use the pencil to hand out nicknames. They stay in your browser: we never get them, and they don’t show up in shared links either.',
 		niemand: 'Nobody has gone public yet',
 		niemandText: 'Only peer pressure can help now.',
 		zu: (n) =>

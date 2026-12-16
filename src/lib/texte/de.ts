@@ -54,6 +54,10 @@ export const de = {
 		offen: (n: number) => `${anzahl(n, 'Freund hat', 'Freunde haben')} freigegeben`,
 		gesetzt: (plaetze: number) => `Du bist gesetzt. Dazu passen noch bis zu ${plaetze} Leute.`,
 		zuViele: (n: number) => `Zu viele. Nimm ${n} wieder raus.`,
+		spitzname: 'Spitzname',
+		spitznameFuer: (name: string) => `Spitzname für ${name}`,
+		spitznamenHinweis:
+			'Mit dem Stift vergibst du Spitznamen. Die bleiben in deinem Browser: Wir bekommen sie nicht, und in geteilten Links stehen sie auch nicht.',
 		niemand: 'Noch hat niemand freigegeben',
 		niemandText: 'Da hilft nur Gruppenzwang.',
 		zu: (n: number) =>
