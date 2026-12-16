@@ -3,6 +3,7 @@ import { JAHR } from '#lib/runde.js';
 import type { Sprache } from '#lib/texte/index.js';
 import type { Rueckblick, Spielnamen } from '#lib/typen.js';
 import { frage, meldung } from './abruf.js';
+import { bildkennung } from './bilder.js';
 import { Speicher } from './speicher.js';
 import { wandleUm, type SteamStats } from './umwandeln.js';
 
@@ -12,36 +13,44 @@ const KEIN_ZUGRIFF = '15';
 const MINUTE = 60_000;
 const STUNDE = 60 * MINUTE;
 
-/** `name` ist leer, wenn Steam gerade keinen verrät. */
-export type Ergebnis =
-	| { status: 'ok'; rueckblick: Rueckblick }
-	| { status: 'privat'; steamid: string; name: string }
-	| { status: 'fehler'; steamid: string; name: string };
+export interface Profil {
+	/** Leer, wenn Steam gerade keinen verrät */
+	name: string;
+	/** Kennung des Profilbilds, siehe bilder.ts */
+	bild: string | null;
+}
+
+export type Ergebnis = { steamid: string } & Profil &
+	({ status: 'ok'; rueckblick: Rueckblick } | { status: 'privat' } | { status: 'fehler' });
 
 /** null: nicht freigegeben */
 const rueckblicke = new Speicher<Rueckblick | null>();
-const profilnamen = new Speicher<string | null>();
+const profile = new Speicher<Profil | null>();
 const STEAM_SPRACHE: Record<Sprache, string> = { de: 'german', en: 'english' };
 /** Schlüssel: Sprache und appid. Ohne Namen (null) fragen wir erst nach einer Stunde wieder. */
 const spielnamen = new Map<string, { name: string | null; bis: number }>();
 
-async function profilname(steamid: string): Promise<string | undefined> {
+async function ladeProfil(steamid: string): Promise<Profil | null> {
 	const antwort = await frage(`https://steamcommunity.com/profiles/${steamid}?xml=1`);
 	if (!antwort.ok) throw new Error(`Steam-Profil: HTTP ${antwort.status}`);
-	return /<steamID><!\[CDATA\[([\s\S]*?)\]\]><\/steamID>/.exec(await antwort.text())?.[1]?.trim();
+	const xml = await antwort.text();
+	const name = /<steamID><!\[CDATA\[([\s\S]*?)\]\]><\/steamID>/.exec(xml)?.[1]?.trim();
+	const bild = /<avatarMedium><!\[CDATA\[[^\]]*\/([0-9a-f]{40})_medium\.jpg\]\]>/.exec(xml)?.[1];
+	return name ? { name, bild: bildkennung(bild) } : null;
 }
 
-/** Der Name zur SteamID, leer wenn Steam gerade keinen verrät. */
-async function holeName(steamid: string): Promise<string> {
+/** Name und Bild zur SteamID; beides leer, wenn Steam gerade nichts verrät. */
+async function holeProfil(steamid: string): Promise<Profil> {
+	const leer = { name: '', bild: null };
 	try {
-		const name = await profilnamen.hole(
+		const profil = await profile.hole(
 			steamid,
-			async () => (await profilname(steamid)) || null,
+			() => ladeProfil(steamid),
 			(wert) => (wert ? STUNDE : MINUTE)
 		);
-		return name ?? '';
+		return profil ?? leer;
 	} catch {
-		return '';
+		return leer;
 	}
 }
 
@@ -49,10 +58,10 @@ async function holeName(steamid: string): Promise<string> {
  * Bewusst OHNE API-Key: Mit Key antwortet Steam aus Sicht seines Besitzers und gibt auch
  * Rückblicke heraus, die nur für dessen Freunde gedacht sind. Hier soll nur Öffentliches landen.
  *
- * Mit `bekannterName` (Freundesliste) darf ein „privat“ zehn Minuten alt sein. Ohne gilt es nur
+ * Mit `bekannt` (Freundesliste) darf ein „privat“ zehn Minuten alt sein. Ohne gilt es nur
  * kurz: Wer gerade selbst freigibt, will nicht warten.
  */
-export async function holeRueckblick(steamid: string, bekannterName?: string): Promise<Ergebnis> {
+export async function holeRueckblick(steamid: string, bekannt?: Profil): Promise<Ergebnis> {
 	const abruf = rueckblicke.hole(
 		steamid,
 		async () => {
@@ -66,9 +75,9 @@ export async function holeRueckblick(steamid: string, bekannterName?: string): P
 			return wandleUm(steamid, '', response.stats);
 		},
 		(wert) => (wert ? STUNDE : 10 * MINUTE),
-		(wert) => (wert ? STUNDE : bekannterName !== undefined ? 10 * MINUTE : 20_000)
+		(wert) => (wert ? STUNDE : bekannt ? 10 * MINUTE : 20_000)
 	);
-	const [ergebnis, name] = await Promise.all([
+	const [ergebnis, { name, bild }] = await Promise.all([
 		abruf.then(
 			(rueckblick) => ({ rueckblick }),
 			(fehler: unknown) => {
@@ -76,17 +85,17 @@ export async function holeRueckblick(steamid: string, bekannterName?: string): P
 				return null;
 			}
 		),
-		bekannterName ?? holeName(steamid)
+		bekannt ?? holeProfil(steamid)
 	]);
-	if (!ergebnis) return { status: 'fehler', steamid, name };
-	if (!ergebnis.rueckblick) return { status: 'privat', steamid, name };
-	return { status: 'ok', rueckblick: { ...ergebnis.rueckblick, name } };
+	if (!ergebnis) return { status: 'fehler', steamid, name, bild };
+	if (!ergebnis.rueckblick) return { status: 'privat', steamid, name, bild };
+	return { status: 'ok', steamid, name, bild, rueckblick: { ...ergebnis.rueckblick, name } };
 }
 
 export const loginMoeglich = () => STEAM_API_KEY !== '';
 
 export type Freunde =
-	| { status: 'ok'; freunde: { steamid: string; name: string }[] }
+	| { status: 'ok'; freunde: ({ steamid: string } & Profil)[] }
 	| { status: 'privat' }
 	| { status: 'fehler' };
 
@@ -104,22 +113,23 @@ export async function holeFreunde(steamid: string): Promise<Freunde> {
 		};
 		const ids = (friendslist?.friends ?? []).map((f) => f.steamid);
 
-		const namen = new Map<string, string>();
+		const bekannt = new Map<string, Profil>();
 		for (let i = 0; i < ids.length; i += 100) {
 			const a = await frage(
 				`${API}/ISteamUser/GetPlayerSummaries/v2/?key=${key}&steamids=${ids.slice(i, i + 100).join(',')}`
 			);
 			if (!a.ok) throw new Error(`Namen: HTTP ${a.status}`);
 			const { response } = (await a.json()) as {
-				response?: { players?: { steamid: string; personaname: string }[] };
+				response?: { players?: { steamid: string; personaname: string; avatarhash?: string }[] };
 			};
-			for (const p of response?.players ?? []) namen.set(p.steamid, p.personaname);
+			for (const p of response?.players ?? [])
+				bekannt.set(p.steamid, { name: p.personaname, bild: bildkennung(p.avatarhash) });
 		}
 		return {
 			status: 'ok',
 			freunde: ids.map((id) => ({
 				steamid: id,
-				name: namen.get(id) ?? ''
+				...(bekannt.get(id) ?? { name: '', bild: null })
 			}))
 		};
 	} catch (fehler) {

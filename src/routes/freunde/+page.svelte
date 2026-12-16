@@ -62,6 +62,7 @@
 								<Wimpel
 									name={spitznamen.von(f.steamid) ?? f.name}
 									farbe={FARBEN[i % FARBEN.length]}
+									bild={f.bild}
 								/>
 								<span class="name"><Name steamid={f.steamid} name={f.name} /></span>
 								<span class="zeit">{t.f.dauer(f.sekunden)}</span>
@@ -120,8 +121,13 @@
 					<summary>{t.freunde.werFehlt}</summary>
 					<p class="leise">{t.freunde.anschreibenHinweis}</p>
 					<ul>
-						{#each data.zu as f (f.steamid)}
+						{#each data.zu as f, i (f.steamid)}
 							<li>
+								<Wimpel
+									name={spitznamen.von(f.steamid) ?? f.name}
+									farbe={FARBEN[i % FARBEN.length]}
+									bild={f.bild}
+								/>
 								<a
 									class="name"
 									href="https://steamcommunity.com/profiles/{f.steamid}"
@@ -260,6 +266,7 @@
 	details .name,
 	.anschreiben {
 		display: inline-flex;
+		column-gap: 0.3em;
 		align-items: center;
 		min-height: 48px;
 	}

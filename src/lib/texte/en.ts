@@ -25,7 +25,7 @@ export const en: Texte = {
 	anmeldung: 'Sign in',
 	zuDenFreunden: 'Go to your friends',
 	verleihen: 'Hand out trophies',
-	fuss: 'A private just-for-fun project, not affiliated with Valve or Steam. We only read Replays whose owners have set them to “Public”, and keep them in memory for an hour at most. Signing in sets a cookie that expires after twelve hours. Switching the language sets one that remembers your choice for a year.',
+	fuss: 'A private just-for-fun project, not affiliated with Valve or Steam. We only read Replays whose owners have set them to “Public”, and keep them in memory for an hour at most. Our server fetches the profile pictures, so your browser doesn’t talk to Steam for them. Signing in sets a cookie that expires after twelve hours. Switching the language sets one that remembers your choice for a year.',
 	quellcode: 'See what we’re up to: [source code on GitHub]',
 
 	fehlerseite: {

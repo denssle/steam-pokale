@@ -20,7 +20,7 @@ export const de = {
 	anmeldung: 'Anmeldung',
 	zuDenFreunden: 'Zu deinen Freunden',
 	verleihen: 'Pokale verleihen',
-	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im Arbeitsspeicher. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt. Wer die Sprache umstellt, bekommt eins, das sich das ein Jahr lang merkt.',
+	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im Arbeitsspeicher. Profilbilder holt unser Server, dein Browser spricht dafür nicht mit Steam. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt. Wer die Sprache umstellt, bekommt eins, das sich das ein Jahr lang merkt.',
 	quellcode: 'Nachsehen, was wir hier treiben: [Quellcode auf GitHub]',
 
 	fehlerseite: {

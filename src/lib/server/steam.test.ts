@@ -3,7 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('$app/env/private', () => ({ STEAM_API_KEY: 'GEHEIM' }));
 
 const ICH = '76561197960287930';
-const profilXml = '<steamID><![CDATA[Gabe]]></steamID>';
+const profilXml =
+	'<steamID><![CDATA[Gabe]]></steamID><avatarMedium><![CDATA[https://avatars.fastly.steamstatic.com/c5d56249ee5d28a07db4ac9f7f60af961fab5426_medium.jpg]]></avatarMedium>';
 const privat = () => new Response('{"response":{}}', { headers: { 'x-eresult': '15' } });
 const offen = () => Response.json({ response: { stats: { playtime_stats: {} } } });
 
@@ -47,7 +48,7 @@ describe('Rückblicke', () => {
 		const { holeRueckblick, holeFreunde } = await lade();
 		await holeFreunde(ICH);
 		await holeRueckblick(ICH);
-		await holeRueckblick('76561197960287931', 'Freund');
+		await holeRueckblick('76561197960287931', { name: 'Freund', bild: null });
 		expect(zahlRueckblicke()).toBe(2);
 		for (const url of abgerufen.filter((u) => u.includes('GetUserYearInReview'))) {
 			expect(url).not.toContain('GEHEIM');
@@ -69,9 +70,9 @@ describe('Rückblicke', () => {
 	it('„privat“ gilt für Freunde zehn Minuten, sonst nur kurz', async () => {
 		rueckblick = privat;
 		const { holeRueckblick } = await lade();
-		expect((await holeRueckblick(ICH, 'Freund')).status).toBe('privat');
+		expect((await holeRueckblick(ICH, { name: 'Freund', bild: null })).status).toBe('privat');
 		vi.advanceTimersByTime(30_000);
-		await holeRueckblick(ICH, 'Freund');
+		await holeRueckblick(ICH, { name: 'Freund', bild: null });
 		expect(zahlRueckblicke()).toBe(1);
 		rueckblick = offen;
 		expect((await holeRueckblick(ICH)).status).toBe('ok');
@@ -81,7 +82,10 @@ describe('Rückblicke', () => {
 		const { holeRueckblick } = await lade();
 		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: '' } });
 		profil = () => new Response(profilXml);
-		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: 'Gabe' } });
+		expect(await holeRueckblick(ICH)).toMatchObject({
+			rueckblick: { name: 'Gabe' },
+			bild: 'c5d56249ee5d28a07db4ac9f7f60af961fab5426'
+		});
 		expect(zahlRueckblicke()).toBe(1);
 	});
 	it('schreiben bei Fehlern keine SteamID ins Log', async () => {

@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 		[...genannteSpiele(runde, JAHR), ...gemeinsam.map((g) => g.appid)],
 		locals.sprache
 	);
+	const bilder = new Map(ergebnisse.map((e) => [e.steamid, e.bild]));
 	const alle = paare(runde);
 
 	return {
@@ -38,6 +39,7 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 				return {
 					steamid: r.steamid,
 					name: nenne(r.name, r.steamid),
+					bild: bilder.get(r.steamid) ?? null,
 					farbe: FARBEN[i],
 					sekunden: r.sekunden,
 					spiele: spielezahl(r),

@@ -41,6 +41,8 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   (`src/hooks.server.ts`).
 - `src/lib/runde.ts`: das Jahr (`JAHR`) und die Größe der Runde.
 - `src/lib/server/umwandeln.ts`: Rohdaten → `Rueckblick`.
+- `src/lib/server/bilder.ts`: Profilbilder, durchgereicht über `/bild/<kennung>`. Der Browser der Besucher
+  holt nichts direkt bei Steam, die CSP erlaubt es auch nicht.
 - `src/lib/spitznamen.svelte.ts`: Spitznamen, nur im `localStorage` des Besuchers. Steam gibt seine
   eigenen nur dem angemeldeten Konto selbst (`GetNicknameList`), an die kommen wir nicht heran.
 - `static/vorschau-*.png`: Bilder für die Link-Vorschau, gebaut mit `node tools/vorschaubild.mjs` aus

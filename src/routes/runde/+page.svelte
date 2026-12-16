@@ -89,7 +89,7 @@
 								<td class="platz">{t.runde.rang(i + 1)}</td>
 								<td class="name">
 									<span class="wer">
-										<Wimpel name={nenne(p)} farbe={p.farbe} /><span>
+										<Wimpel name={nenne(p)} farbe={p.farbe} bild={p.bild} /><span>
 											<Name steamid={p.steamid} name={p.name} />
 										</span>
 									</span>
@@ -125,7 +125,7 @@
 								{@const person = wer.get(g.steamid)!}
 								<p class="sieger">
 									<span class="wer">
-										<Wimpel name={nenne(person)} farbe={person.farbe} /><span>
+										<Wimpel name={nenne(person)} farbe={person.farbe} bild={person.bild} /><span>
 											<Name steamid={person.steamid} name={person.name} />
 										</span>
 									</span>
@@ -162,8 +162,8 @@
 					<div>
 						<h2>{data.kulturschock ? titel : t.runde.geschmackstest}</h2>
 						<p class="duo">
-							<Wimpel name={nenne(a)} farbe={a.farbe} gross />
-							<Wimpel name={nenne(b)} farbe={b.farbe} gross />
+							<Wimpel name={nenne(a)} farbe={a.farbe} bild={a.bild} gross />
+							<Wimpel name={nenne(b)} farbe={b.farbe} bild={b.bild} gross />
 							<strong>{t.f.prozent(paar.aehnlichkeit)}</strong>
 						</p>
 						<p>{t.runde.aehnlich(nenne(a), nenne(b))}</p>
@@ -186,7 +186,7 @@
 									{@const person = wer.get(s.steamid)!}
 									<span class="anteil">
 										<span class="wer">
-											<Wimpel name={nenne(person)} farbe={person.farbe} /><span>
+											<Wimpel name={nenne(person)} farbe={person.farbe} bild={person.bild} /><span>
 												<Name steamid={person.steamid} name={person.name} /><span>
 													: {t.f.dauer(s.sekunden)}
 												</span>
@@ -283,6 +283,7 @@
 			display: none;
 		}
 		.name {
+			width: 100%;
 			overflow-wrap: anywhere;
 		}
 		th:last-child,

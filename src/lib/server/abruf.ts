@@ -15,6 +15,11 @@ const ANGEMELDET = 250;
 
 const alle = new Bremse(60_000);
 const einzelne = new Bremse(60_000);
+// Profilbilder kommen von einem anderen Server und in Scharen, deshalb zählen sie für sich.
+const BILDER_INSGESAMT = 1500;
+const BILDER_EINZELN = 300;
+const alleBilder = new Bremse(60_000);
+const einzelneBilder = new Bremse(60_000);
 const aktuell = new AsyncLocalStorage<Besucher>();
 
 /**
@@ -40,6 +45,17 @@ export async function frage(url: string, init?: RequestInit): Promise<Response> 
 	if ((wer && !einzelne.frei(wer.schluessel, wer.grenze)) || !alle.frei('alle', INSGESAMT))
 		throw new Error('Zu viele Abrufe bei Steam, kurze Pause');
 	return fetch(url, { ...init, signal: AbortSignal.timeout(15_000) });
+}
+
+/** Dasselbe für Profilbilder, mit eigenem Maß. */
+export async function frageBild(url: string): Promise<Response> {
+	const wer = aktuell.getStore();
+	if (
+		(wer && !einzelneBilder.frei(wer.schluessel, BILDER_EINZELN)) ||
+		!alleBilder.frei('alle', BILDER_INSGESAMT)
+	)
+		throw new Error('Zu viele Bilder bei Steam, kurze Pause');
+	return fetch(url, { signal: AbortSignal.timeout(15_000) });
 }
 
 /** Fürs Log nur die Meldung: Adressen mit Key oder SteamID haben dort nichts verloren. */
