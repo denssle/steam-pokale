@@ -20,6 +20,9 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   anscheinend je Jahr.
 - Exakte Spielzeiten gibt es nur für die zehn meistgespielten Spiele, sonst gerundete Anteile.
 - Gespielt wird monatsgenau erfasst. Ob Leute wirklich _zusammen_ gespielt haben, steht nirgends.
+- **Rückblicke immer ohne Key abrufen.** Mit Key antwortet Steam aus Sicht des Key-Besitzers und
+  liefert auch „Nur Freunde“-Rückblicke seiner Freunde (2026-12-16: 14 zusätzliche). Auf einer
+  öffentlichen Seite dürfen die nicht landen. Der Key holt nur Freundesliste und Namen.
 - Steams Login (OpenID) liefert nur die SteamID, kein Zugriffsrecht. „Nur Freunde“-Rückblicke
   bleiben für eine Website deshalb unerreichbar.
 
@@ -34,7 +37,6 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 ## Offen
 
 - Test mit mindestens zwei echten Rückblicken
-- Steam-Login und Freundesliste (braucht einen Steam-API-Key)
 
 ## Deploy
 
@@ -46,4 +48,6 @@ Rauchtest, dann per rsync auf den Uberspace und Neustart. Online unter
   gibt es keine, deshalb dort auch kein `npm ci`.
 - Dienst `steam-pokale` (`~/etc/services.d/steam-pokale.ini`, mit `PORT` 5176 und `ORIGIN`).
   Log: `supervisorctl tail -5000 steam-pokale stderr`
+- `STEAM_API_KEY` steht nur auf dem Server in `~/etc/steam-pokale.env` (0600), lokal in `.env`.
+  Fehlt er, verschwindet der Login-Knopf, der Rest läuft weiter.
 - Secrets: `UBERSPACE_HOST`, `UBERSPACE_USER`, `DEPLOY_KEY_PRIVATE`.

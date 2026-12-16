@@ -12,7 +12,7 @@
 	<p>
 		Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre
 		Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im
-		Arbeitsspeicher.
+		Arbeitsspeicher. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt.
 	</p>
 </footer>
 

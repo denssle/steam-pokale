@@ -1,3 +1,4 @@
+import { STEAM_API_KEY } from '$app/env/private';
 import type { Rueckblick, Spielnamen } from '#lib/typen.js';
 import { Bremse } from './bremse.js';
 import { leseVerweis, STEAMID } from './eingabe.js';
@@ -49,7 +50,7 @@ const rueckblicke = new Speicher<Ergebnis>();
 const verweise = new Speicher<string | null>();
 const spielnamen = new Map<number, string>();
 
-const bremse = new Bremse(240, 60_000);
+const bremse = new Bremse(400, 60_000);
 
 /** Jeder Abruf bei Steam geht hier durch, damit niemand über uns Steam überrennt. */
 async function frage(url: string): Promise<Response> {
@@ -89,7 +90,11 @@ export async function findeSteamid(text: string): Promise<string | null> {
 	);
 }
 
-export async function holeRueckblick(steamid: string): Promise<Ergebnis> {
+/**
+ * Bewusst OHNE API-Key: Mit Key antwortet Steam aus Sicht seines Besitzers und gibt auch
+ * Rückblicke heraus, die nur für dessen Freunde gedacht sind. Hier soll nur Öffentliches landen.
+ */
+export async function holeRueckblick(steamid: string, bekannterName?: string): Promise<Ergebnis> {
 	try {
 		return await rueckblicke.hole(
 			steamid,
@@ -99,7 +104,7 @@ export async function holeRueckblick(steamid: string): Promise<Ergebnis> {
 						`${API}/ISaleFeatureService/GetUserYearInReview/v1/?steamid=${steamid}&year=${JAHR}`
 					),
 					// Ohne Namen geht es zur Not auch.
-					profil(`profiles/${steamid}`).catch(() => null)
+					bekannterName ? { name: bekannterName } : profil(`profiles/${steamid}`).catch(() => null)
 				]);
 				const name = wer?.name ?? `Spieler ${steamid.slice(-4)}`;
 				if (antwort.headers.get('x-eresult') === KEIN_ZUGRIFF)
@@ -114,7 +119,53 @@ export async function holeRueckblick(steamid: string): Promise<Ergebnis> {
 		);
 	} catch (fehler) {
 		console.error(`Rückblick ${steamid}:`, fehler);
-		return { status: 'fehler', steamid, name: `Spieler ${steamid.slice(-4)}` };
+		return { status: 'fehler', steamid, name: bekannterName ?? `Spieler ${steamid.slice(-4)}` };
+	}
+}
+
+export const loginMoeglich = () => STEAM_API_KEY !== '';
+
+export type Freunde =
+	| { status: 'ok'; freunde: { steamid: string; name: string }[] }
+	| { status: 'privat' }
+	| { status: 'fehler' };
+
+/** Nur für die angemeldete Person selbst aufrufen, nie für fremde SteamIDs. */
+export async function holeFreunde(steamid: string): Promise<Freunde> {
+	const key = STEAM_API_KEY;
+	try {
+		const antwort = await frage(
+			`${API}/ISteamUser/GetFriendList/v1/?key=${key}&steamid=${steamid}&relationship=friend`
+		);
+		if (antwort.status === 401) return { status: 'privat' };
+		if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+		const { friendslist } = (await antwort.json()) as {
+			friendslist?: { friends?: { steamid: string }[] };
+		};
+		const ids = (friendslist?.friends ?? []).map((f) => f.steamid);
+
+		const namen = new Map<string, string>();
+		for (let i = 0; i < ids.length; i += 100) {
+			const a = await frage(
+				`${API}/ISteamUser/GetPlayerSummaries/v2/?key=${key}&steamids=${ids.slice(i, i + 100).join(',')}`
+			);
+			if (!a.ok) throw new Error(`Namen: HTTP ${a.status}`);
+			const { response } = (await a.json()) as {
+				response?: { players?: { steamid: string; personaname: string }[] };
+			};
+			for (const p of response?.players ?? []) namen.set(p.steamid, p.personaname);
+		}
+		return {
+			status: 'ok',
+			freunde: ids.map((id) => ({
+				steamid: id,
+				name: namen.get(id) || `Spieler ${id.slice(-4)}`
+			}))
+		};
+	} catch (fehler) {
+		// Nur die Meldung: Die Adresse mit dem Key darf nicht ins Log.
+		console.error('Freundesliste:', fehler instanceof Error ? fehler.message : 'unbekannt');
+		return { status: 'fehler' };
 	}
 }
 

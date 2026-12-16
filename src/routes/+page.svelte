@@ -3,7 +3,7 @@
 	import Pokal from '#lib/Pokal.svelte';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { form, data }: PageProps = $props();
 	let laeuft = $state(false);
 	const REGAL = ['Vollzeitstelle', 'Sitzfleisch', 'Nur mal probiert', 'Treue Seele', 'Drehtür'];
 </script>
@@ -22,6 +22,21 @@
 		Steam zeigt jedem seinen Rückblick 2026. Hier kommen sie nebeneinander, und dann gibt es Pokale,
 		um die niemand gebeten hat.
 	</p>
+	{#if data.fehlgeschlagen}
+		<p class="patzer" role="alert">
+			Die Anmeldung bei Steam hat nicht geklappt. Versuch es noch mal.
+		</p>
+	{/if}
+	{#if data.login}
+		<p class="anmelden">
+			{#if data.angemeldet}
+				<a class="knopf" href="/freunde">Zu deinen Freunden</a>
+			{:else}
+				<a class="knopf" href="/login" data-sveltekit-reload>Mit Steam anmelden</a>
+				<span>Dann suchen wir deine Freunde selbst zusammen. Dein Passwort sieht nur Steam.</span>
+			{/if}
+		</p>
+	{/if}
 	<div class="regal" aria-hidden="true">
 		{#each REGAL as titel, i (titel)}
 			<div><Pokal form={i} /><span>{titel}</span></div>
@@ -78,6 +93,18 @@
 	.vorspann {
 		margin-top: 14px;
 		font-size: 1.12rem;
+	}
+	.anmelden {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 10px 18px;
+		margin-top: 22px;
+	}
+	.patzer {
+		margin-top: 18px;
+		color: var(--messing);
+		font-weight: 700;
 	}
 	.regal {
 		display: grid;

@@ -15,7 +15,7 @@ export const load: PageServerLoad = async ({ url }) => {
 
 	const ergebnisse: Ergebnis[] = demo
 		? DEMO.map((rueckblick) => ({ status: 'ok', rueckblick }))
-		: await Promise.all(ids.map(holeRueckblick));
+		: await Promise.all(ids.map((id) => holeRueckblick(id)));
 
 	const runde = ergebnisse.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []));
 	const gemeinsam = gemeinsameSpiele(runde).slice(0, 12);
