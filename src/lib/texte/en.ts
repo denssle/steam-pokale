@@ -43,6 +43,7 @@ export const en: Texte = {
 	start: {
 		beschreibung: (jahr) =>
 			`Compares your Steam Replays for ${jahr} and hands out trophies nobody asked for.`,
+		bild: 'Five trophies on a shelf below the words: Steam Trophies',
 		titel: 'Who wasted their time with the most dignity?',
 		vorspann: (jahr) =>
 			`Steam shows everyone their own Replay for ${jahr}. Here they go side by side, and then we hand out trophies nobody asked for.`,

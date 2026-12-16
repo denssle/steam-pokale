@@ -38,6 +38,7 @@ export const de = {
 	start: {
 		beschreibung: (jahr: number) =>
 			`Vergleicht eure Steam-Rückblicke ${jahr} und verleiht Pokale, um die niemand gebeten hat.`,
+		bild: 'Fünf Pokale auf einem Regal, darüber steht: Steam-Pokale',
 		titel: 'Wer hat am würdevollsten seine Zeit verzockt?',
 		vorspann: (jahr: number) =>
 			`Steam zeigt jedem seinen Rückblick ${jahr}. Hier kommen sie nebeneinander, und dann gibt es Pokale, um die niemand gebeten hat.`,

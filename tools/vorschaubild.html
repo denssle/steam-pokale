@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- Vorlage für static/vorschau-*.png, siehe vorschaubild.mjs. Das Wichtige steht in der Mitte,
+     weil manche Messenger ein Quadrat ausschneiden. -->
+<html lang="de">
+	<head>
+		<meta charset="utf-8" />
+		<style>
+			@font-face {
+				font-family: Titel;
+				src: url('/node_modules/@fontsource/alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff2');
+			}
+			@font-face {
+				font-family: Text;
+				font-weight: 100 900;
+				src: url('/node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2');
+			}
+			* {
+				margin: 0;
+				box-sizing: border-box;
+			}
+			body {
+				--holz: #7a4424;
+				--holz-dunkel: #552c15;
+				--messing: #e6b53a;
+				--messing-dunkel: #b07f16;
+				width: 1200px;
+				height: 630px;
+				overflow: hidden;
+				background: #123d2c;
+				color: #f4f8f3;
+				text-align: center;
+			}
+			h1 {
+				font: 82px/1 Titel;
+				padding-top: 68px;
+			}
+			p {
+				font: 600 33px/1.3 Text;
+				color: #c3d6ca;
+				margin-top: 18px;
+			}
+			.regal {
+				position: absolute;
+				inset: auto 0 78px;
+				display: flex;
+				justify-content: center;
+				align-items: end;
+				gap: 48px;
+			}
+			.regal svg {
+				width: 176px;
+				display: block;
+			}
+			.regal svg:nth-child(3) {
+				width: 232px;
+			}
+			.brett {
+				position: absolute;
+				inset: auto 0 0;
+				height: 78px;
+				background: var(--holz);
+				border-top: 14px solid #9a5c34;
+			}
+		</style>
+	</head>
+	<body>
+		<h1></h1>
+		<p></p>
+		<div class="regal"></div>
+		<div class="brett"></div>
+		<script>
+			const TEXT = {
+				de: ['Steam-Pokale', 'Pokale, um die niemand gebeten hat'],
+				en: ['Steam Trophies', 'Trophies nobody asked for']
+			};
+			const [titel, zeile] = TEXT[new URLSearchParams(location.search).get('sprache')] ?? TEXT.de;
+			document.querySelector('h1').textContent = titel;
+			document.querySelector('p').textContent = zeile;
+			// Beide Titel sollen in das mittlere Quadrat passen.
+			const h1 = document.querySelector('h1');
+			if (titel.length > 12) h1.style.fontSize = '73px';
+
+			// Dieselben drei Pokale wie auf der Seite: direkt aus Pokal.svelte.
+			const anfrage = new XMLHttpRequest();
+			anfrage.open('GET', '/src/lib/Pokal.svelte', false);
+			anfrage.send();
+			const svg = /<svg[\s\S]*<\/svg>/.exec(anfrage.responseText)[0];
+			const [, sockel, a, b, c] =
+				/<svg[^>]*>([\s\S]*?)\{#if[^}]*\}([\s\S]*?)\{:else if[^}]*\}([\s\S]*?)\{:else\}([\s\S]*?)\{\/if\}/.exec(
+					svg
+				);
+			document.querySelector('.regal').innerHTML = [c, b, a, b, c]
+				.map((form) => `<svg viewBox="0 0 80 94">${sockel}${form}</svg>`)
+				.join('');
+		</script>
+	</body>
+</html>

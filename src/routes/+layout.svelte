@@ -24,6 +24,11 @@
 	<meta property="og:site_name" content={v.seite} />
 	<meta property="og:title" content={vorschauTitel} />
 	<meta property="og:description" content={v.start.beschreibung(JAHR)} />
+	<meta property="og:image" content="{page.url.origin}/vorschau-{data.vorschau}.png" />
+	<meta property="og:image:width" content="1200" />
+	<meta property="og:image:height" content="630" />
+	<meta property="og:image:alt" content={v.start.bild} />
+	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="og:locale" content={data.vorschau === 'de' ? 'de_DE' : 'en_GB'} />
 </svelte:head>
 

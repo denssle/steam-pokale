@@ -43,6 +43,8 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 - `src/lib/server/umwandeln.ts`: Rohdaten → `Rueckblick`.
 - `src/lib/spitznamen.svelte.ts`: Spitznamen, nur im `localStorage` des Besuchers. Steam gibt seine
   eigenen nur dem angemeldeten Konto selbst (`GetNicknameList`), an die kommen wir nicht heran.
+- `static/vorschau-*.png`: Bilder für die Link-Vorschau, gebaut mit `node tools/vorschaubild.mjs` aus
+  `tools/vorschaubild.html` (braucht Firefox).
 - `src/lib/testrunde.ts`: erfundene Runde, nur für die Tests.
 
 ## Offen
