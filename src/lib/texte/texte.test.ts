@@ -24,6 +24,10 @@ describe('Links zum Teilen', () => {
 		expect(einmal).toBe('https://pokale.test/runde?p=1&p=2&sprache=de');
 		expect(teilbar(einmal, 'en')).toBe('https://pokale.test/runde?p=1&p=2&sprache=en');
 	});
+	it('nehmen den Hinweis fürs Beitreten nicht mit', () =>
+		expect(teilbar('https://pokale.test/runde?p=1&neu', 'de')).toBe(
+			'https://pokale.test/runde?p=1&sprache=de'
+		));
 });
 
 describe('Texte', () => {

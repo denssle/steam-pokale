@@ -65,7 +65,7 @@ export const de = {
 				absaetze: [
 					'Wer nur vorbeischaut, bekommt kein Cookie. Deshalb gibt es auch kein Banner.',
 					'Beim Anmelden schicken wir dich zu Steam. Dein Passwort sieht nur Steam, wir erfahren nur deine SteamID. Dort gilt die [Datenschutzerklärung von Valve].',
-					'Dabei entstehen zwei Cookies: eines für den Weg zu Steam und zurück, das nach zehn Minuten verfällt, und eines, das dich zwölf Stunden angemeldet hält. So lange merkt sich unser Server deine SteamID im Arbeitsspeicher. Beim Abmelden löschen wir beides sofort.',
+					'Dabei entstehen zwei Cookies: eines für den Weg zu Steam und zurück, das sich auch die Runde merkt, bei der du mitmachen willst, und nach zehn Minuten verfällt, und eines, das dich zwölf Stunden angemeldet hält. So lange merkt sich unser Server deine SteamID im Arbeitsspeicher. Beim Abmelden löschen wir beides sofort.',
 					'Stellst du die Sprache um, merkt sich das ein drittes Cookie ein Jahr lang. Spitznamen speichert dein Browser bei sich, wir bekommen sie nie.'
 				]
 			},
@@ -157,6 +157,13 @@ export const de = {
 		privat:
 			' hält den Rückblick unter Verschluss. Unten auf [Steam Replay] auf „Öffentlich“ stellen, kurz warten, neu laden.',
 		fehler: ': Steam hat gerade keinen Rückblick geliefert. Lade die Seite gleich noch mal.',
+		mitmachen: 'Mitmachen',
+		mitmachenHinweis:
+			'Dafür meldest du dich kurz bei Steam an. Dein Rückblick muss auf „Öffentlich“ stehen.',
+		mitmachenAngemeldet: 'Du bist hier noch nicht dabei. Ein Klick genügt.',
+		voll: 'Die Runde ist voll, mehr als zwölf passen nicht an den Stammtisch.',
+		neuDabei:
+			'Du bist dabei! Das steht aber nur in deinem Link: Kopier ihn und schick ihn zurück in die Gruppe.',
 		tabelle: 'Tabelle',
 		platz: 'Platz',
 		name: 'Name',

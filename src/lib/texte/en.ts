@@ -70,7 +70,7 @@ export const en: Texte = {
 				absaetze: [
 					'If you’re just looking around, you get no cookies. That’s why there’s no banner either.',
 					'To sign in, we send you to Steam. Only Steam sees your password, all we learn is your SteamID. While you’re there, [Valve’s privacy policy] applies.',
-					'This creates two cookies: one for the trip to Steam and back, which expires after ten minutes, and one that keeps you signed in for twelve hours. For that long, our server keeps your SteamID in memory. We delete both as soon as you sign out.',
+					'This creates two cookies: one for the trip to Steam and back, which also remembers the round you want to join and expires after ten minutes, and one that keeps you signed in for twelve hours. For that long, our server keeps your SteamID in memory. We delete both as soon as you sign out.',
 					'If you switch the language, a third cookie remembers that for a year. Nicknames are stored by your own browser, we never get them.'
 				]
 			},
@@ -160,6 +160,12 @@ export const en: Texte = {
 		privat:
 			' is keeping their Replay locked away. Set it to “Public” at the bottom of [Steam Replay], wait a moment, reload.',
 		fehler: ': Steam didn’t hand over a Replay just now. Reload the page in a moment.',
+		mitmachen: 'Join in',
+		mitmachenHinweis:
+			'You’ll sign in with Steam for this. Your Replay needs to be set to “Public”.',
+		mitmachenAngemeldet: 'You’re not in this round yet. One click will do.',
+		voll: 'This round is full, our table only seats twelve.',
+		neuDabei: 'You’re in! But only your link knows that: copy it and send it back to the group.',
 		tabelle: 'Standings',
 		platz: 'Rank',
 		name: 'Name',

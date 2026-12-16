@@ -33,6 +33,7 @@ export function waehleSprache(gewaehlt: string | undefined, akzeptiert: string |
  */
 export function teilbar(adresse: string, sprache: Sprache): string {
 	const url = new URL(adresse);
+	url.searchParams.delete('neu');
 	url.searchParams.set('sprache', sprache);
 	return url.href;
 }

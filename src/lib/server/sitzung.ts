@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { dev } from '$app/env';
 import type { Cookies } from '@sveltejs/kit';
+import { STEAMID } from '#lib/runde.js';
 
 // Sitzungen nur im Arbeitsspeicher: Nach einem Neustart meldet man sich eben noch mal an.
 const COOKIE = 'sitzung';
@@ -13,16 +14,17 @@ const optionen = (maxAge: number) =>
 export const zufall = () => randomBytes(32).toString('base64url');
 
 /** Bindet die Anmeldung an diesen Browser, damit niemand anderen seine unterschiebt. */
-export function beginneAnmeldung(cookies: Cookies): string {
+export function beginneAnmeldung(cookies: Cookies, runde: string[]): string {
 	const status = zufall();
-	cookies.set(STATUS, status, optionen(600));
+	// Die Runde wartet mit im Cookie, Steam braucht sie nicht zu kennen.
+	cookies.set(STATUS, [status, ...runde].join('.'), optionen(600));
 	return status;
 }
 
-export function beendeAnmeldung(cookies: Cookies): string | undefined {
-	const status = cookies.get(STATUS);
+export function beendeAnmeldung(cookies: Cookies): { status: string; runde: string[] } {
+	const [status, ...runde] = (cookies.get(STATUS) ?? '').split('.');
 	cookies.delete(STATUS, { path: '/' });
-	return status;
+	return { status, runde: runde.filter((id) => STEAMID.test(id)) };
 }
 
 export function starteSitzung(cookies: Cookies, steamid: string): void {

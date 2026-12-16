@@ -38,9 +38,20 @@
 			{t.runde.niemand}
 		{/if}
 	</p>
-	<button type="button" onclick={kopiere}>
-		{kopiert ? t.runde.kopiert : t.runde.kopieren}
-	</button>
+	{#if data.neuDabei}<p class="neu" role="status">{t.runde.neuDabei}</p>{/if}
+	<div class="knoepfe">
+		{#if data.beitreten}
+			<a class="knopf" href={data.beitreten} data-sveltekit-reload>{t.runde.mitmachen}</a>
+		{/if}
+		<button type="button" class:still={data.beitreten} onclick={kopiere}>
+			{kopiert ? t.runde.kopiert : t.runde.kopieren}
+		</button>
+	</div>
+	{#if data.beitreten}
+		<p class="dazu">{data.angemeldet ? t.runde.mitmachenAngemeldet : t.runde.mitmachenHinweis}</p>
+	{:else if data.voll}
+		<p class="dazu">{t.runde.voll}</p>
+	{/if}
 </header>
 
 <main>
@@ -213,6 +224,25 @@
 </main>
 
 <style>
+	.knoepfe {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+	}
+	.still {
+		background: none;
+		color: inherit;
+		border: 2px solid currentColor;
+	}
+	.dazu {
+		margin-top: 12px;
+		color: #c3d6ca;
+	}
+	.neu {
+		margin-bottom: 18px;
+		font-weight: 700;
+		color: var(--messing);
+	}
 	.unter {
 		margin-block: 12px 18px;
 		font-size: 1.1rem;

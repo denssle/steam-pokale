@@ -47,6 +47,8 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   eigenen nur dem angemeldeten Konto selbst (`GetNicknameList`), an die kommen wir nicht heran.
 - `static/vorschau-*.png`: Bilder für die Link-Vorschau, gebaut mit `node tools/vorschaubild.mjs` aus
   `tools/vorschaubild.html` (braucht Firefox).
+- `/beitreten?p=…`: hängt die angemeldete Person an eine Runde an, notfalls mit Umweg über den Login.
+  Gespeichert wird nichts, die neue Runde steht nur im neuen Link.
 - `/datenschutz`: Wer an Cookies, Logs, Zwischenspeichern oder Abrufen etwas ändert, passt auch diesen
   Text an (`datenschutz` in `src/lib/texte/`).
 - `src/lib/testrunde.ts`: erfundene Runde, nur für die Tests.

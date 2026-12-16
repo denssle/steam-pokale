@@ -7,20 +7,22 @@ import {
 	spielezahl,
 	vergebePokale
 } from '#lib/pokale.js';
-import { FARBEN, HOECHSTENS, JAHR, STEAMID } from '#lib/runde.js';
-import { holeRueckblick, holeSpielnamen } from '#lib/server/steam.js';
+import { FARBEN, HOECHSTENS, JAHR, leseRunde } from '#lib/runde.js';
+import { holeRueckblick, holeSpielnamen, loginMoeglich } from '#lib/server/steam.js';
+import { leseSitzung } from '#lib/server/sitzung.js';
 import { TEXTE } from '#lib/texte/index.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url, locals }) => {
+export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 	const t = TEXTE[locals.sprache];
 	const nenne = (name: string, steamid: string) => name || t.spieler(steamid.slice(-4));
-	const ids = [...new Set(url.searchParams.getAll('p'))]
-		.filter((id) => STEAMID.test(id))
-		.slice(0, HOECHSTENS);
+	const ids = leseRunde(url.searchParams);
 	if (!ids.length) redirect(303, '/');
 
 	const ergebnisse = await Promise.all(ids.map((id) => holeRueckblick(id)));
+
+	const ich = leseSitzung(cookies);
+	const dabei = ich !== null && ids.includes(ich);
 
 	const runde = ergebnisse.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []));
 	const gemeinsam = gemeinsameSpiele(runde).slice(0, 12);
@@ -33,6 +35,13 @@ export const load: PageServerLoad = async ({ url, locals }) => {
 
 	return {
 		jahr: JAHR,
+		/** Nur wer gerade selbst beigetreten ist, sieht den Hinweis. */
+		neuDabei: dabei && url.searchParams.has('neu'),
+		voll: !dabei && ids.length >= HOECHSTENS,
+		beitreten:
+			!dabei && ids.length < HOECHSTENS && loginMoeglich()
+				? `/beitreten?${ids.map((id) => `p=${id}`).join('&')}`
+				: null,
 		leute: runde
 			.map((r, i) => {
 				const liebling = lieblingsspiel(r);

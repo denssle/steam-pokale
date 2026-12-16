@@ -18,3 +18,17 @@ export const FARBEN = [
 	'#8a3b2a',
 	'#4d5b66'
 ];
+
+/** Die SteamIDs aus `?p=…&p=…`, ohne Doppelte und Unsinn. */
+export const leseRunde = (suche: URLSearchParams): string[] =>
+	[...new Set(suche.getAll('p'))].filter((id) => STEAMID.test(id)).slice(0, HOECHSTENS);
+
+/**
+ * Die Adresse einer Runde, auf Wunsch mit jemandem mehr. `neu` sagt der Seite, dass gerade jemand
+ * beigetreten ist; in einer vollen Runde bleibt alles, wie es war.
+ */
+export function rundenAdresse(runde: string[], dazu?: string): string {
+	const passt = dazu !== undefined && !runde.includes(dazu) && runde.length < HOECHSTENS;
+	const alle = passt ? [...runde, dazu] : runde;
+	return `/runde?${alle.map((id) => `p=${id}`).join('&')}${passt ? '&neu' : ''}`;
+}
