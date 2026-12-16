@@ -11,6 +11,6 @@
 	small {
 		font-size: 0.8em;
 		font-weight: 400;
-		opacity: 0.8;
+		opacity: 0.9;
 	}
 </style>

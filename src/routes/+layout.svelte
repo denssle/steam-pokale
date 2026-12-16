@@ -55,6 +55,9 @@
 		margin-inline: 0;
 	}
 	nav > a:first-child {
+		display: inline-flex;
+		align-items: center;
+		min-height: 46px;
 		font-family: var(--titel);
 	}
 	footer {

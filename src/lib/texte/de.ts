@@ -23,6 +23,18 @@ export const de = {
 	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im Arbeitsspeicher. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt. Wer die Sprache umstellt, bekommt eins, das sich das ein Jahr lang merkt.',
 	quellcode: 'Nachsehen, was wir hier treiben: [Quellcode auf GitHub]',
 
+	fehlerseite: {
+		weg: {
+			titel: 'Hier steht kein Pokal',
+			erklaerung: 'Diese Seite gibt es nicht. Vielleicht ist der Link unterwegs kaputtgegangen.'
+		},
+		kaputt: {
+			titel: 'Da ist uns was vom Regal gefallen',
+			erklaerung: 'Das war unser Fehler, nicht deiner. Versuch es gleich noch mal.'
+		},
+		zurueck: 'Zur Startseite'
+	},
+
 	start: {
 		beschreibung: (jahr: number) =>
 			`Vergleicht eure Steam-Rückblicke ${jahr} und verleiht Pokale, um die niemand gebeten hat.`,
@@ -100,6 +112,12 @@ export const de = {
 		liebling: 'Lieblingsspiel',
 		rang: (n: number) => `${n}.`,
 		tage: (n: number) => `${zahl(n)} T.`,
+		mehr: (serie: number, erfolge: number, liebling: string | null) =>
+			[
+				`Serie: ${anzahl(serie, 'Tag', 'Tage')}`,
+				anzahl(erfolge, 'Erfolg', 'Erfolge'),
+				...(liebling ? [`am liebsten ${liebling}`] : [])
+			].join(' · '),
 		pokale: 'Die Pokale',
 		trost: (namen: string[]) =>
 			`Trostpreis: Für ${aufzaehlung(namen)} gibt es eine Bockwurst. Dabei sein ist alles.`,

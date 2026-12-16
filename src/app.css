@@ -102,3 +102,21 @@ button:disabled {
 	opacity: 0.65;
 	cursor: progress;
 }
+/* Wimpel und Name bleiben nebeneinander, auch wenn der Name umbricht. */
+.wer {
+	vertical-align: middle;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+/* Nur für Screenreader */
+.nur-vorgelesen {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

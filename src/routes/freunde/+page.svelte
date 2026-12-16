@@ -39,6 +39,7 @@
 {/if}
 
 <main class="band papier">
+	<p class="nur-vorgelesen" role="status">{kopiert ? t.freunde.kopiert : ''}</p>
 	{#if data.liste === 'privat'}
 		<h2>{t.freunde.listePrivat}</h2>
 		<p>
@@ -256,6 +257,7 @@
 	details li {
 		gap: 12px;
 	}
+	details .name,
 	.anschreiben {
 		display: inline-flex;
 		align-items: center;

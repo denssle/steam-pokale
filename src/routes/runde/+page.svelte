@@ -43,154 +43,174 @@
 	</button>
 </header>
 
-{#if data.fehlende.length}
-	<section class="band fehlt">
-		<ul>
-			{#each data.fehlende as f (f.steamid)}
-				<li>
-					{#if f.status === 'privat'}
-						<strong><Name steamid={f.steamid} name={f.name} /></strong><Satz
-							text={t.runde.privat}
-							href="https://store.steampowered.com/replay"
-						/>
-					{:else}
-						<strong><Name steamid={f.steamid} name={f.name} /></strong>{t.runde.fehler}
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	</section>
-{/if}
-
-{#if data.leute.length}
-	<section class="band papier">
-		<h2>{t.runde.tabelle}</h2>
-		<div class="scroll">
-			<table>
-				<thead>
-					<tr>
-						<th>{t.runde.platz}</th><th>{t.runde.name}</th><th class="z">{t.runde.zeit}</th><th
-							class="z"
-						>
-							{t.runde.spiele}
-						</th>
-						<th class="z">{t.runde.serie}</th><th class="z">{t.runde.erfolge}</th><th class="breit">
-							{t.runde.liebling}
-						</th>
-					</tr>
-				</thead>
-				<tbody>
-					{#each data.leute as p, i (p.steamid)}
-						<tr>
-							<td class="platz">{t.runde.rang(i + 1)}</td>
-							<td class="name">
-								<Wimpel name={nenne(p)} farbe={p.farbe} />
-								<Name steamid={p.steamid} name={p.name} />
-							</td>
-							<td class="z">{t.f.dauer(p.sekunden)}</td>
-							<td class="z">{t.f.zahl(p.spiele)}</td>
-							<td class="z">{t.runde.tage(p.serie)}</td>
-							<td class="z">{t.f.zahl(p.erfolge)}</td>
-							<td class="breit">{p.liebling ?? '–'}</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
-	</section>
-{/if}
-
-{#if data.pokale.length}
-	<section class="band">
-		<h2>{t.runde.pokale}</h2>
-		<ul class="pokale">
-			{#each data.pokale as p, i (p.id)}
-				<li>
-					<div class="bild"><Pokal form={i} /></div>
-					<div>
-						<h3>{p.titel}</h3>
-						<p class="wofuer">{p.wofuer}</p>
-						{#each p.gewinner as g (g.steamid)}
-							{@const person = wer.get(g.steamid)!}
-							<p class="sieger">
-								<Wimpel name={nenne(person)} farbe={person.farbe} />
-								<Name steamid={person.steamid} name={person.name} />
-							</p>
-							<p>{g.begruendung}</p>
-						{/each}
-					</div>
-				</li>
-			{/each}
-		</ul>
-		{#if leerAus.length}
-			<p class="trost">
-				{t.runde.trost(leerAus.map(nenne))}
-			</p>
-		{/if}
-	</section>
-{:else if data.leute.length === 1}
-	<section class="band">
-		<h2>{t.runde.allein}</h2>
-		<p>{t.runde.alleinText}</p>
-	</section>
-{/if}
-
-{#if data.seelenverwandt}
-	{@const paarungen = [
-		{ titel: t.runde.seelenverwandt, paar: data.seelenverwandt },
-		...(data.kulturschock ? [{ titel: t.runde.kulturschock, paar: data.kulturschock }] : [])
-	]}
-	<section class="band paare">
-		<div class="spalten">
-			{#each paarungen as { titel, paar } (titel)}
-				{@const a = wer.get(paar.a)!}
-				{@const b = wer.get(paar.b)!}
-				<div>
-					<h2>{data.kulturschock ? titel : t.runde.geschmackstest}</h2>
-					<p class="duo">
-						<Wimpel name={nenne(a)} farbe={a.farbe} gross />
-						<Wimpel name={nenne(b)} farbe={b.farbe} gross />
-						<strong>{t.f.prozent(paar.aehnlichkeit)}</strong>
-					</p>
-					<p>{t.runde.aehnlich(nenne(a), nenne(b))}</p>
-				</div>
-			{/each}
-		</div>
-	</section>
-{/if}
-
-{#if data.leute.length > 1}
-	<section class="band papier">
-		<h2>{t.runde.gemeinsam}</h2>
-		{#if data.gemeinsam.length}
-			<ul class="gemeinsam">
-				{#each data.gemeinsam as g (g.appid)}
+<main>
+	<p class="nur-vorgelesen" role="status">{kopiert ? t.runde.kopiert : ''}</p>
+	{#if data.fehlende.length}
+		<section class="band fehlt">
+			<ul>
+				{#each data.fehlende as f (f.steamid)}
 					<li>
-						<h3>{g.name}</h3>
-						<p>
-							{#each g.spieler as s (s.steamid)}
-								{@const person = wer.get(s.steamid)!}
-								<span class="anteil">
-									<Wimpel name={nenne(person)} farbe={person.farbe} />
-									<Name steamid={person.steamid} name={person.name} />: {t.f.dauer(s.sekunden)}
-								</span>
-							{/each}
-						</p>
-						<p class="leise">
-							{#if g.monate.length}
-								{t.runde.selberMonat(g.monate.map(t.f.monat))}
-							{:else}
-								{t.runde.nieGleichzeitig}
-							{/if}
-						</p>
+						{#if f.status === 'privat'}
+							<strong><Name steamid={f.steamid} name={f.name} /></strong><Satz
+								text={t.runde.privat}
+								href="https://store.steampowered.com/replay"
+							/>
+						{:else}
+							<strong><Name steamid={f.steamid} name={f.name} /></strong>{t.runde.fehler}
+						{/if}
 					</li>
 				{/each}
 			</ul>
-		{:else}
-			<p>{t.runde.nichtsGemeinsam}</p>
-		{/if}
-	</section>
-{/if}
+		</section>
+	{/if}
+
+	{#if data.leute.length}
+		<section class="band papier">
+			<h2>{t.runde.tabelle}</h2>
+			<div class="scroll">
+				<table>
+					<thead>
+						<tr>
+							<th>{t.runde.platz}</th><th>{t.runde.name}</th><th class="z">{t.runde.zeit}</th><th
+								class="z"
+							>
+								{t.runde.spiele}
+							</th>
+							<th class="z">{t.runde.serie}</th><th class="z">{t.runde.erfolge}</th><th
+								class="breit"
+							>
+								{t.runde.liebling}
+							</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each data.leute as p, i (p.steamid)}
+							<tr>
+								<td class="platz">{t.runde.rang(i + 1)}</td>
+								<td class="name">
+									<span class="wer">
+										<Wimpel name={nenne(p)} farbe={p.farbe} /><span>
+											<Name steamid={p.steamid} name={p.name} />
+										</span>
+									</span>
+								</td>
+								<td class="z">{t.f.dauer(p.sekunden)}</td>
+								<td class="z">{t.f.zahl(p.spiele)}</td>
+								<td class="z">{t.runde.tage(p.serie)}</td>
+								<td class="z">{t.f.zahl(p.erfolge)}</td>
+								<td class="breit">{p.liebling ?? '–'}</td>
+							</tr>
+							<!-- Auf schmalen Bildschirmen statt der letzten drei Spalten -->
+							<tr class="mehr">
+								<td></td><td colspan="3">{t.runde.mehr(p.serie, p.erfolge, p.liebling)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
+		</section>
+	{/if}
+
+	{#if data.pokale.length}
+		<section class="band">
+			<h2>{t.runde.pokale}</h2>
+			<ul class="pokale">
+				{#each data.pokale as p, i (p.id)}
+					<li>
+						<div class="bild"><Pokal form={i} /></div>
+						<div>
+							<h3>{p.titel}</h3>
+							<p class="wofuer">{p.wofuer}</p>
+							{#each p.gewinner as g (g.steamid)}
+								{@const person = wer.get(g.steamid)!}
+								<p class="sieger">
+									<span class="wer">
+										<Wimpel name={nenne(person)} farbe={person.farbe} /><span>
+											<Name steamid={person.steamid} name={person.name} />
+										</span>
+									</span>
+								</p>
+								<p>{g.begruendung}</p>
+							{/each}
+						</div>
+					</li>
+				{/each}
+			</ul>
+			{#if leerAus.length}
+				<p class="trost">
+					{t.runde.trost(leerAus.map(nenne))}
+				</p>
+			{/if}
+		</section>
+	{:else if data.leute.length === 1}
+		<section class="band">
+			<h2>{t.runde.allein}</h2>
+			<p>{t.runde.alleinText}</p>
+		</section>
+	{/if}
+
+	{#if data.seelenverwandt}
+		{@const paarungen = [
+			{ titel: t.runde.seelenverwandt, paar: data.seelenverwandt },
+			...(data.kulturschock ? [{ titel: t.runde.kulturschock, paar: data.kulturschock }] : [])
+		]}
+		<section class="band paare">
+			<div class="spalten">
+				{#each paarungen as { titel, paar } (titel)}
+					{@const a = wer.get(paar.a)!}
+					{@const b = wer.get(paar.b)!}
+					<div>
+						<h2>{data.kulturschock ? titel : t.runde.geschmackstest}</h2>
+						<p class="duo">
+							<Wimpel name={nenne(a)} farbe={a.farbe} gross />
+							<Wimpel name={nenne(b)} farbe={b.farbe} gross />
+							<strong>{t.f.prozent(paar.aehnlichkeit)}</strong>
+						</p>
+						<p>{t.runde.aehnlich(nenne(a), nenne(b))}</p>
+					</div>
+				{/each}
+			</div>
+		</section>
+	{/if}
+
+	{#if data.leute.length > 1}
+		<section class="band papier">
+			<h2>{t.runde.gemeinsam}</h2>
+			{#if data.gemeinsam.length}
+				<ul class="gemeinsam">
+					{#each data.gemeinsam as g (g.appid)}
+						<li>
+							<h3>{g.name}</h3>
+							<p>
+								{#each g.spieler as s (s.steamid)}
+									{@const person = wer.get(s.steamid)!}
+									<span class="anteil">
+										<span class="wer">
+											<Wimpel name={nenne(person)} farbe={person.farbe} /><span>
+												<Name steamid={person.steamid} name={person.name} /><span>
+													: {t.f.dauer(s.sekunden)}
+												</span>
+											</span>
+										</span>
+									</span>
+								{/each}
+							</p>
+							<p class="leise">
+								{#if g.monate.length}
+									{t.runde.selberMonat(g.monate.map(t.f.monat))}
+								{:else}
+									{t.runde.nieGleichzeitig}
+								{/if}
+							</p>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p>{t.runde.nichtsGemeinsam}</p>
+			{/if}
+		</section>
+	{/if}
+</main>
 
 <style>
 	.unter {
@@ -239,7 +259,22 @@
 	.name {
 		font-weight: 700;
 	}
+	.mehr {
+		display: none;
+	}
 	@media (max-width: 600px) {
+		.mehr {
+			display: table-row;
+		}
+		.mehr td {
+			padding: 0 0 12px;
+			font-size: 0.88rem;
+			color: var(--leise);
+		}
+		tbody tr:not(.mehr) td {
+			border-bottom: 0;
+			padding-bottom: 4px;
+		}
 		.breit,
 		th:nth-child(5),
 		td:nth-child(5),

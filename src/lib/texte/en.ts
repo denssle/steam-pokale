@@ -28,6 +28,18 @@ export const en: Texte = {
 	fuss: 'A private just-for-fun project, not affiliated with Valve or Steam. We only read Replays whose owners have set them to “Public”, and keep them in memory for an hour at most. Signing in sets a cookie that expires after twelve hours. Switching the language sets one that remembers your choice for a year.',
 	quellcode: 'See what we’re up to: [source code on GitHub]',
 
+	fehlerseite: {
+		weg: {
+			titel: 'No trophy on this shelf',
+			erklaerung: 'This page doesn’t exist. Perhaps the link got damaged in transit.'
+		},
+		kaputt: {
+			titel: 'Something fell off our shelf',
+			erklaerung: 'That was our fault, not yours. Try again in a moment.'
+		},
+		zurueck: 'Back to the start'
+	},
+
 	start: {
 		beschreibung: (jahr) =>
 			`Compares your Steam Replays for ${jahr} and hands out trophies nobody asked for.`,
@@ -103,6 +115,12 @@ export const en: Texte = {
 		liebling: 'Favourite game',
 		rang: ordnungszahl,
 		tage: (n) => `${zahl(n)} d`,
+		mehr: (serie, erfolge, liebling) =>
+			[
+				`Streak: ${anzahl(serie, 'day', 'days')}`,
+				anzahl(erfolge, 'achievement', 'achievements'),
+				...(liebling ? [`favourite: ${liebling}`] : [])
+			].join(' · '),
 		pokale: 'The trophies',
 		trost: (namen) =>
 			`Consolation prize: a sausage for ${aufzaehlung(namen)}. It’s the taking part that counts.`,
