@@ -12,24 +12,15 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	if (!ich) redirect(303, '/');
 
 	const [meins, freunde] = await Promise.all([holeRueckblick(ich), holeFreunde(ich)]);
-	const kurz = (e: Ergebnis) =>
-		e.status === 'ok'
-			? [
-					{
-						steamid: e.rueckblick.steamid,
-						name:
-							e.rueckblick.name || TEXTE[locals.sprache].spieler(e.rueckblick.steamid.slice(-4)),
-						sekunden: e.rueckblick.sekunden
-					}
-				]
-			: [];
+	const nenne = (steamid: string, name: string) =>
+		name || TEXTE[locals.sprache].spieler(steamid.slice(-4));
 	if (freunde.status !== 'ok')
 		return {
 			ich,
 			meins: meins.status,
 			liste: freunde.status,
 			offen: [],
-			zu: 0,
+			zu: [],
 			fehler: 0,
 			ungeprueft: 0
 		};
@@ -47,8 +38,16 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 		ich,
 		meins: meins.status,
 		liste: 'ok' as const,
-		offen: ergebnisse.flatMap(kurz).sort((a, b) => b.sekunden - a.sekunden),
-		zu: ergebnisse.filter((e) => e.status === 'privat').length,
+		offen: ergebnisse
+			.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []))
+			.map((r) => ({ steamid: r.steamid, name: nenne(r.steamid, r.name), sekunden: r.sekunden }))
+			.sort((a, b) => b.sekunden - a.sekunden),
+		// Nur für die angemeldete Person selbst: Das ist ihre Freundesliste.
+		zu: ergebnisse
+			.flatMap((e) =>
+				e.status === 'privat' ? [{ steamid: e.steamid, name: nenne(e.steamid, e.name) }] : []
+			)
+			.sort((a, b) => a.name.localeCompare(b.name, locals.sprache)),
 		fehler: ergebnisse.filter((e) => e.status === 'fehler').length,
 		ungeprueft: freunde.freunde.length - zuPruefen.length
 	};

@@ -70,6 +70,11 @@ export const en: Texte = {
 				? 'One friend is keeping their Replay locked away or doesn’t have one.'
 				: `${zahl(n)} friends are keeping their Replays locked away or don’t have one.`) +
 			' Newly shared ones show up here within ten minutes.',
+		werFehlt: 'Who’s missing?',
+		anschreiben: 'Message',
+		anschreibenAn: (name) => `Message ${name} on Steam`,
+		anschreibenHinweis:
+			'“Message” copies the nudge and opens the chat in the Steam app. All you have to do is paste it. No app? The name takes you to their profile.',
 		kopieren: 'Copy a nudge for the group chat',
 		kopiert: 'Copied',
 		aufruf: (adresse) =>

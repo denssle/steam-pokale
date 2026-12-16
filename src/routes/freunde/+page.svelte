@@ -12,15 +12,16 @@
 	const t = $derived(TEXTE[data.sprache]);
 	const PLAETZE = HOECHSTENS - 1;
 	let gewaehlt = $state(untrack(() => data.offen.slice(0, PLAETZE).map((f) => f.steamid)));
-	let kopiert = $state(false);
+	/** Wofür der Aufruf gerade kopiert wurde: 'alle' oder eine SteamID */
+	let kopiert = $state<string | null>(null);
 	/** Wessen Spitzname gerade bearbeitet wird */
 	let offen = $state<string | null>(null);
 	const zuViele = $derived(gewaehlt.length > PLAETZE);
 
-	async function kopiere() {
+	async function kopiere(fuer: string) {
 		await navigator.clipboard.writeText(t.freunde.aufruf(location.origin));
-		kopiert = true;
-		setTimeout(() => (kopiert = false), 2500);
+		kopiert = fuer;
+		setTimeout(() => (kopiert = null), 2500);
 	}
 </script>
 
@@ -109,11 +110,37 @@
 			<p>{t.freunde.niemandText}</p>
 		{/if}
 		<aside>
-			{#if data.zu}
-				<p>{t.freunde.zu(data.zu)}</p>
-				<button type="button" onclick={kopiere}>
-					{kopiert ? t.freunde.kopiert : t.freunde.kopieren}
+			{#if data.zu.length}
+				<p>{t.freunde.zu(data.zu.length)}</p>
+				<button type="button" onclick={() => kopiere('alle')}>
+					{kopiert === 'alle' ? t.freunde.kopiert : t.freunde.kopieren}
 				</button>
+				<details>
+					<summary>{t.freunde.werFehlt}</summary>
+					<p class="leise">{t.freunde.anschreibenHinweis}</p>
+					<ul>
+						{#each data.zu as f (f.steamid)}
+							<li>
+								<a
+									class="name"
+									href="https://steamcommunity.com/profiles/{f.steamid}"
+									target="_blank"
+									rel="noreferrer"
+								>
+									<Name steamid={f.steamid} name={f.name} />
+								</a>
+								<a
+									class="anschreiben"
+									href="steam://friends/message/{f.steamid}"
+									aria-label={t.freunde.anschreibenAn(f.name)}
+									onclick={() => kopiere(f.steamid)}
+								>
+									{kopiert === f.steamid ? t.freunde.kopiert : t.freunde.anschreiben}
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</details>
 			{/if}
 			{#if data.fehler}
 				<p>{t.freunde.fehler(data.fehler)}</p>
@@ -217,6 +244,22 @@
 		color: var(--rot);
 		font-weight: 650;
 		margin-bottom: 12px;
+	}
+	details {
+		width: 100%;
+	}
+	summary {
+		cursor: pointer;
+		font-weight: 700;
+		padding-block: 10px;
+	}
+	details li {
+		gap: 12px;
+	}
+	.anschreiben {
+		display: inline-flex;
+		align-items: center;
+		min-height: 48px;
 	}
 	aside {
 		margin-top: 36px;

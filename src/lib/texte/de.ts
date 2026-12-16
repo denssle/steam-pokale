@@ -65,6 +65,11 @@ export const de = {
 				? 'Ein Freund hält den Rückblick noch unter Verschluss oder hat keinen.'
 				: `${zahl(n)} Freunde halten den Rückblick noch unter Verschluss oder haben keinen.`) +
 			' Frische Freigaben tauchen hier nach spätestens zehn Minuten auf.',
+		werFehlt: 'Wer fehlt?',
+		anschreiben: 'Anschreiben',
+		anschreibenAn: (name: string) => `${name} bei Steam anschreiben`,
+		anschreibenHinweis:
+			'„Anschreiben“ kopiert den Aufruf und öffnet den Chat in der Steam-App. Dort nur noch einfügen. Ohne App führt der Name zum Profil.',
 		kopieren: 'Aufruf für den Gruppenchat kopieren',
 		kopiert: 'Kopiert',
 		aufruf: (adresse: string) =>
