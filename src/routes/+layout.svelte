@@ -3,6 +3,7 @@
 	import '@fontsource-variable/archivo';
 	import '../app.css';
 	import Satz from '#lib/Satz.svelte';
+	import { JAHR } from '#lib/runde.js';
 	import { onMount } from 'svelte';
 	import { spitznamen } from '#lib/spitznamen.svelte.js';
 	import { page } from '$app/state';
@@ -13,7 +14,18 @@
 	onMount(() => spitznamen.lade());
 	// Start- und Freundesseite haben ihre eigenen Knöpfe, überall sonst steht er oben.
 	const eigenerKnopf = $derived(!page.error && ['/', '/freunde'].includes(page.url.pathname));
+	const v = $derived(TEXTE[data.vorschau]);
+	const vorschauTitel = $derived(page.url.pathname === '/runde' ? v.runde.titel(JAHR) : v.seite);
 </script>
+
+<svelte:head>
+	<meta name="description" content={v.start.beschreibung(JAHR)} />
+	<meta property="og:type" content="website" />
+	<meta property="og:site_name" content={v.seite} />
+	<meta property="og:title" content={vorschauTitel} />
+	<meta property="og:description" content={v.start.beschreibung(JAHR)} />
+	<meta property="og:locale" content={data.vorschau === 'de' ? 'de_DE' : 'en_GB'} />
+</svelte:head>
 
 {#if data.login && !eigenerKnopf}
 	<nav class="band" aria-label={t.anmeldung}>

@@ -5,7 +5,7 @@
 	import Satz from '#lib/Satz.svelte';
 	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
 	import { HOECHSTLAENGE, spitznamen } from '#lib/spitznamen.svelte.js';
-	import { TEXTE } from '#lib/texte/index.js';
+	import { teilbar, TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -19,7 +19,7 @@
 	const zuViele = $derived(gewaehlt.length > PLAETZE);
 
 	async function kopiere(fuer: string) {
-		await navigator.clipboard.writeText(t.freunde.aufruf(location.origin));
+		await navigator.clipboard.writeText(t.freunde.aufruf(teilbar(location.origin, data.sprache)));
 		kopiert = fuer;
 		setTimeout(() => (kopiert = null), 2500);
 	}

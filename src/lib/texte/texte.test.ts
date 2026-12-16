@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { TEXTE, waehleSprache } from './index.js';
+import { teilbar, TEXTE, waehleSprache } from './index.js';
 
 describe('Sprachwahl', () => {
 	it.each([
@@ -16,6 +16,14 @@ describe('Sprachwahl', () => {
 	] as const)('Cookie %s, Browser %s → %s', (cookie, browser, erwartet) =>
 		expect(waehleSprache(cookie, browser)).toBe(erwartet)
 	);
+});
+
+describe('Links zum Teilen', () => {
+	it('nennen genau eine Sprache und behalten die Runde', () => {
+		const einmal = teilbar('https://pokale.test/runde?p=1&p=2', 'de');
+		expect(einmal).toBe('https://pokale.test/runde?p=1&p=2&sprache=de');
+		expect(teilbar(einmal, 'en')).toBe('https://pokale.test/runde?p=1&p=2&sprache=en');
+	});
 });
 
 describe('Texte', () => {

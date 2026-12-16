@@ -12,7 +12,6 @@
 
 <svelte:head>
 	<title>{t.seite}</title>
-	<meta name="description" content={t.start.beschreibung(JAHR)} />
 </svelte:head>
 
 <header class="band">

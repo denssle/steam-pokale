@@ -4,7 +4,7 @@
 	import Wimpel from '#lib/Wimpel.svelte';
 	import Satz from '#lib/Satz.svelte';
 	import { spitznamen } from '#lib/spitznamen.svelte.js';
-	import { TEXTE } from '#lib/texte/index.js';
+	import { teilbar, TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,7 +21,7 @@
 			: []
 	);
 	async function kopiere() {
-		await navigator.clipboard.writeText(location.href);
+		await navigator.clipboard.writeText(teilbar(location.href, data.sprache));
 		kopiert = true;
 		setTimeout(() => (kopiert = false), 2500);
 	}

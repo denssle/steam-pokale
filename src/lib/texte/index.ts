@@ -26,3 +26,13 @@ export function waehleSprache(gewaehlt: string | undefined, akzeptiert: string |
 	if (!wuensche.length) return 'de';
 	return wuensche.map((w) => w.sprache).find(istSprache) ?? 'en';
 }
+
+/**
+ * Hängt die Sprache an einen Link zum Teilen. Sie gilt nur für die Vorschau im Chat: Die holt oft
+ * ein Server, der keine Sprache nennt. Die Seite selbst zeigt jedem weiter seine eigene.
+ */
+export function teilbar(adresse: string, sprache: Sprache): string {
+	const url = new URL(adresse);
+	url.searchParams.set('sprache', sprache);
+	return url.href;
+}

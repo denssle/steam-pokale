@@ -32,7 +32,8 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   `REGELN` und seine Texte in jeder Sprache.
 - `src/lib/texte/`: alle Texte, Deutsch und Englisch. `de.ts` gibt die Form vor, fehlt in einer anderen
   Sprache etwas, scheitert die Typprüfung. Es gilt das Cookie `sprache` (Knopf in der Fußzeile), sonst
-  `Accept-Language`. In der URL steht die Sprache nicht: Geteilte Links sieht jeder in seiner eigenen.
+  `Accept-Language`. Geteilte Links sieht jeder in seiner eigenen
+  Sprache. Das `sprache=` darin bestimmt nur den Text der Link-Vorschau im Chat.
 - `src/lib/server/steam.ts`: was wir Steam fragen. Rückblicke gelten eine Stunde, „privat“ in der
   Freundesliste zehn Minuten, sonst 20 Sekunden. Alles nur im Arbeitsspeicher.
 - `src/lib/server/abruf.ts`: jeder Abruf bei Steam geht hier durch. Je Minute 400 insgesamt, 100 je
