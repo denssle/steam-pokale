@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aehnlichkeit, gemeinsameSpiele, paare, REGELN, vergebePokale } from './pokale.js';
+import { Bremse } from './server/bremse.js';
 import { leseVerweis } from './server/eingabe.js';
 import { DEMO } from './server/demo.js';
 import { wandleUm } from './server/umwandeln.js';
@@ -87,5 +88,13 @@ describe('Eingabe', () => {
 		'http://localhost:3000/replay/76561197960287930'
 	])('lehnt %s ab', (text) => {
 		expect(leseVerweis(text)).toBeNull();
+	});
+});
+
+describe('Bremse', () => {
+	it('lässt nur so viel durch wie erlaubt und öffnet nach dem Fenster wieder', () => {
+		const bremse = new Bremse(2, 1000);
+		expect([bremse.frei(0), bremse.frei(1), bremse.frei(2)]).toEqual([true, true, false]);
+		expect(bremse.frei(1000)).toBe(true);
 	});
 });

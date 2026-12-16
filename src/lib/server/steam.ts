@@ -1,4 +1,5 @@
 import type { Rueckblick, Spielnamen } from '#lib/typen.js';
+import { Bremse } from './bremse.js';
 import { leseVerweis, STEAMID } from './eingabe.js';
 import { wandleUm, type SteamStats } from './umwandeln.js';
 
@@ -48,7 +49,13 @@ const rueckblicke = new Speicher<Ergebnis>();
 const verweise = new Speicher<string | null>();
 const spielnamen = new Map<number, string>();
 
-const frage = (url: string) => fetch(url, { signal: AbortSignal.timeout(15_000) });
+const bremse = new Bremse(240, 60_000);
+
+/** Jeder Abruf bei Steam geht hier durch, damit niemand über uns Steam überrennt. */
+async function frage(url: string): Promise<Response> {
+	if (!bremse.frei()) throw new Error('Zu viele Abrufe bei Steam, kurze Pause');
+	return fetch(url, { signal: AbortSignal.timeout(15_000) });
+}
 
 async function profil(pfad: string): Promise<{ steamid: string; name: string } | null> {
 	const antwort = await frage(`https://steamcommunity.com/${pfad}?xml=1`);

@@ -35,4 +35,15 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 
 - Test mit mindestens zwei echten Rückblicken
 - Steam-Login und Freundesliste (braucht einen Steam-API-Key)
-- Deploy auf den Uberspace
+
+## Deploy
+
+Jeder Push auf `main` läuft durch `.github/workflows/pipeline.yml`: prüfen, testen, bauen,
+Rauchtest, dann per rsync auf den Uberspace und Neustart. Online unter
+<https://steam-pokale.enzlor.uber.space>, der laufende Stand steht unter `/api/health`.
+
+- Auf den Server kommt nur der fertige Build nach `~/steam-pokale-app/`; Laufzeit-Abhängigkeiten
+  gibt es keine, deshalb dort auch kein `npm ci`.
+- Dienst `steam-pokale` (`~/etc/services.d/steam-pokale.ini`, mit `PORT` 5176 und `ORIGIN`).
+  Log: `supervisorctl tail -5000 steam-pokale stderr`
+- Secrets: `UBERSPACE_HOST`, `UBERSPACE_USER`, `DEPLOY_KEY_PRIVATE`.

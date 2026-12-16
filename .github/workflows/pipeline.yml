@@ -1,0 +1,92 @@
+name: Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# Läufe auf main stellen sich hintereinander an: nie zwei Deploys gleichzeitig,
+# und der neueste Stand kommt immer zuletzt dran.
+concurrency:
+  group: pipeline-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  pipeline:
+    name: Prüfen, bauen, ausliefern
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - name: Typprüfung
+        run: npm run check
+      - name: Format
+        run: npm run lint
+      - name: Tests
+        run: npm test
+      - name: Bauen
+        run: npm run build
+
+      # Startet genau das, was auf den Server kommt: nur build/ und package.json, ohne node_modules.
+      - name: Rauchtest
+        run: |
+          mkdir -p paket
+          cp -r build package.json paket/
+          cp -r paket "$RUNNER_TEMP/probe"
+          cd "$RUNNER_TEMP/probe"
+          PORT=5176 ORIGIN=http://localhost:5176 node build > server.log 2>&1 &
+          for i in $(seq 1 20); do
+            if curl -fsS http://localhost:5176/api/health; then
+              curl -fsS 'http://localhost:5176/runde?demo' | grep -q 'Vollzeitstelle' && exit 0
+            fi
+            sleep 1
+          done
+          echo "Server wurde nicht bereit."
+          cat server.log
+          exit 1
+
+      - name: Hochladen
+        if: github.event_name == 'push'
+        uses: burnett01/rsync-deployments@9.0.4
+        with:
+          switches: -avzr --delete --chmod=D755,F644
+          path: paket/
+          # Nicht nach ~/html, der Dienst liefert selbst aus.
+          remote_path: /home/${{ secrets.UBERSPACE_USER }}/steam-pokale-app/
+          remote_host: ${{ secrets.UBERSPACE_HOST }}
+          remote_user: ${{ secrets.UBERSPACE_USER }}
+          remote_key: ${{ secrets.DEPLOY_KEY_PRIVATE }}
+
+      - name: Neu starten und Bereitschaft prüfen
+        if: github.event_name == 'push'
+        uses: appleboy/ssh-action@v1.2.5
+        with:
+          host: ${{ secrets.UBERSPACE_HOST }}
+          username: ${{ secrets.UBERSPACE_USER }}
+          key: ${{ secrets.DEPLOY_KEY_PRIVATE }}
+          script: |
+            # reread/update nur für diesen Dienst: meldet ihn beim ersten Mal an.
+            supervisorctl reread
+            supervisorctl update steam-pokale
+            supervisorctl restart steam-pokale
+            soll=$(echo "${{ github.sha }}" | cut -c1-7)
+            for i in $(seq 1 20); do
+              antwort=$(curl -fsS http://localhost:5176/api/health || true)
+              case "$antwort" in
+                *"\"commit\":\"$soll"*) echo "Läuft: $antwort"; exit 0 ;;
+              esac
+              sleep 3
+            done
+            echo "Der Dienst läuft nicht mit Stand $soll. Letzte Antwort: $antwort"
+            supervisorctl tail -3000 steam-pokale stderr
+            exit 1

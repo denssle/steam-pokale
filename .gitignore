@@ -9,3 +9,4 @@ Thumbs.db
 .idea
 .vscode
 vite.config.ts.timestamp-*
+/paket
