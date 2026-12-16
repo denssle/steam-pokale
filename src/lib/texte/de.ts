@@ -1,0 +1,193 @@
+import { formate } from '../format.js';
+
+const f = formate('de-DE', { unterEiner: 'unter 1 Min.', min: 'Min.', std: 'Std.' });
+const { anzahl, dauer, prozent, zahl, aufzaehlung } = f;
+
+function arbeitswochen(wochen: number): string {
+	if (wochen === 0) return 'Nicht mal eine halbe Arbeitswoche, und das reicht hier schon.';
+	if (wochen === 1) return 'Das ist eine Arbeitswoche, unbezahlt.';
+	return `Das sind ${zahl(wochen)} Arbeitswochen, unbezahlt.`;
+}
+
+// Was in [eckigen Klammern] steht, wird zum Link (Satz.svelte).
+export const de = {
+	f,
+	seite: 'Steam-Pokale',
+	spieler: (ziffern: string) => `Spieler ${ziffern}`,
+	spiel: (appid: number) => `Spiel Nr. ${appid}`,
+	anmelden: 'Mit Steam anmelden',
+	abmelden: 'Abmelden',
+	anmeldung: 'Anmeldung',
+	zuDenFreunden: 'Zu deinen Freunden',
+	verleihen: 'Pokale verleihen',
+	fuss: 'Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im Arbeitsspeicher. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt. Wer die Sprache umstellt, bekommt eins, das sich das ein Jahr lang merkt.',
+
+	start: {
+		beschreibung: (jahr: number) =>
+			`Vergleicht eure Steam-Rückblicke ${jahr} und verleiht Pokale, um die niemand gebeten hat.`,
+		titel: 'Wer hat am würdevollsten seine Zeit verzockt?',
+		vorspann: (jahr: number) =>
+			`Steam zeigt jedem seinen Rückblick ${jahr}. Hier kommen sie nebeneinander, und dann gibt es Pokale, um die niemand gebeten hat.`,
+		patzer: 'Die Anmeldung bei Steam hat nicht geklappt. Versuch es noch mal.',
+		anmeldeHinweis: 'Dann suchen wir deine Freunde selbst zusammen. Dein Passwort sieht nur Steam.',
+		ohneLogin:
+			'Die Anmeldung ist gerade außer Betrieb. Geteilte Runden lassen sich trotzdem ansehen.',
+		freigeben: 'So gibst du deinen Rückblick frei',
+		schritte: [
+			'[Steam Replay] öffnen und anmelden.',
+			'Ganz unten die Sichtbarkeit auf „Öffentlich“ stellen. „Nur Freunde“ reicht nicht.',
+			'Hier anmelden und Freunde aussuchen, die das auch schon getan haben.'
+		],
+		raus: 'Keine Lust mehr? Stell ihn wieder um, dann bist du spätestens nach einer Stunde raus.'
+	},
+
+	freunde: {
+		titel: 'Wer tritt an?',
+		selbstZu:
+			'Dein eigener Rückblick ist noch unter Verschluss. Stell ihn unten auf [Steam Replay] auf „Öffentlich“ und lade die Seite nach einer halben Minute neu.',
+		listePrivat: 'Steam verrät uns deine Freunde nicht',
+		listePrivatText:
+			'Deine Freundesliste ist nicht öffentlich. Du kannst das in den [Privatsphäre-Einstellungen] ändern.',
+		listeFehler: 'Steam antwortet gerade nicht',
+		listeFehlerText: 'Lade die Seite gleich noch mal.',
+		offen: (n: number) => `${anzahl(n, 'Freund hat', 'Freunde haben')} freigegeben`,
+		gesetzt: (plaetze: number) => `Du bist gesetzt. Dazu passen noch bis zu ${plaetze} Leute.`,
+		zuViele: (n: number) => `Zu viele. Nimm ${n} wieder raus.`,
+		niemand: 'Noch hat niemand freigegeben',
+		niemandText: 'Da hilft nur Gruppenzwang.',
+		zu: (n: number) =>
+			(n === 1
+				? 'Ein Freund hält den Rückblick noch unter Verschluss oder hat keinen.'
+				: `${zahl(n)} Freunde halten den Rückblick noch unter Verschluss oder haben keinen.`) +
+			' Frische Freigaben tauchen hier nach spätestens zehn Minuten auf.',
+		kopieren: 'Aufruf für den Gruppenchat kopieren',
+		kopiert: 'Kopiert',
+		aufruf: (adresse: string) =>
+			`Stell deinen Steam-Rückblick auf „Öffentlich“ (https://store.steampowered.com/replay, ganz unten), dann gibt es Pokale: ${adresse}`,
+		fehler: (n: number) =>
+			`${anzahl(n, 'Rückblick ließ', 'Rückblicke ließen')} sich gerade nicht prüfen. Lade die Seite in einer Minute neu.`,
+		ungeprueft: (n: number) =>
+			`Du hast sehr viele Freunde, ${zahl(n)} davon haben wir nicht geprüft.`
+	},
+
+	runde: {
+		titel: (jahr: number) => `Pokalverleihung ${jahr}`,
+		angetreten: (namen: string[]) => `Angetreten: ${aufzaehlung(namen)}.`,
+		niemand: 'Noch ist niemand angetreten.',
+		kopieren: 'Link zur Runde kopieren',
+		kopiert: 'Link kopiert',
+		// Der Name steht jeweils davor.
+		privat:
+			' hält den Rückblick unter Verschluss. Unten auf [Steam Replay] auf „Öffentlich“ stellen, kurz warten, neu laden.',
+		fehler: ': Steam hat gerade keinen Rückblick geliefert. Lade die Seite gleich noch mal.',
+		tabelle: 'Tabelle',
+		platz: 'Platz',
+		name: 'Name',
+		zeit: 'Zeit',
+		spiele: 'Spiele',
+		serie: 'Serie',
+		erfolge: 'Erfolge',
+		liebling: 'Lieblingsspiel',
+		rang: (n: number) => `${n}.`,
+		tage: (n: number) => `${zahl(n)} T.`,
+		pokale: 'Die Pokale',
+		trost: (namen: string[]) =>
+			`Trostpreis: Für ${aufzaehlung(namen)} gibt es eine Bockwurst. Dabei sein ist alles.`,
+		allein: 'Allein gewinnt man keine Pokale',
+		alleinText: 'Such dir bei deinen Freunden noch Gegner aus, dann wird verliehen.',
+		seelenverwandt: 'Seelenverwandt',
+		kulturschock: 'Kulturschock',
+		geschmackstest: 'Geschmackstest',
+		aehnlich: (a: string, b: string) => `So ähnlich ist der Genre-Geschmack von ${a} und ${b}.`,
+		gemeinsam: 'Das habt ihr gemeinsam',
+		selberMonat: (monate: string[]) => `Im selben Monat gespielt: ${aufzaehlung(monate)}.`,
+		nieGleichzeitig: 'Nie im selben Monat gespielt. Schön aneinander vorbei.',
+		nichtsGemeinsam: 'Kein einziges Spiel. Worüber redet ihr eigentlich?'
+	},
+
+	pokale: {
+		vollzeit: {
+			titel: 'Vollzeitstelle',
+			wofuer: 'Meiste Spielzeit',
+			text: (sekunden: number, wochen: number) =>
+				`${dauer(sekunden)} gespielt. ${arbeitswochen(wochen)}`
+		},
+		monogam: {
+			titel: 'Treue Seele',
+			wofuer: 'Größter Anteil für ein einziges Spiel',
+			text: (anteil: number, spiel: string) =>
+				`${prozent(anteil)} der Zeit nur ${spiel}. Andere Spiele wissen Bescheid.`
+		},
+		probiert: {
+			titel: 'Nur mal probiert',
+			wofuer: 'Meiste Spiele, die genau einmal gestartet wurden',
+			text: (n: number) => `${anzahl(n, 'Spiel', 'Spiele')} gestartet und nie wiedergekommen.`
+		},
+		buffet: {
+			titel: 'Buffetfräse',
+			wofuer: 'Meiste verschiedene Spiele',
+			text: (n: number) => `${anzahl(n, 'Spiel', 'Spiele')} auf dem Teller gehabt.`
+		},
+		serie: {
+			titel: 'Dauerbrenner',
+			wofuer: 'Längste Serie am Stück',
+			text: (n: number) => `${anzahl(n, 'Tag', 'Tage')} hintereinander gespielt.`
+		},
+		sitzfleisch: {
+			titel: 'Sitzfleisch',
+			wofuer: 'Längste Sitzung im Schnitt',
+			text: (sekunden: number) => `${dauer(sekunden)} pro Sitzung. Im Schnitt!`
+		},
+		drehtuer: {
+			titel: 'Drehtür',
+			wofuer: 'Meiste Spielstarts',
+			text: (n: number) => `${zahl(n)}-mal „nur kurz“ reingeschaut.`
+		},
+		archaeologie: {
+			titel: 'Grabungsleitung',
+			wofuer: (jahre: number) => `Meiste Zeit in Spielen ab ${jahre} Jahren`,
+			text: (sekunden: number, spiel: string, erschienen: number) =>
+				`${dauer(sekunden)} in Antiquitäten, allen voran ${spiel} (${erschienen}).`
+		},
+		neuland: {
+			titel: 'Immer was Neues',
+			wofuer: 'Meiste Spiele zum ersten Mal gespielt',
+			text: (n: number) =>
+				`${anzahl(n, 'Neuzugang', 'Neuzugänge')}. Der Stapel der Schande wächst mit.`
+		},
+		erfolge: {
+			titel: 'Streberurkunde',
+			wofuer: 'Meiste Erfolge',
+			text: (n: number) => `${anzahl(n, 'Erfolg', 'Erfolge')} freigeschaltet.`
+		},
+		selten: {
+			titel: 'Seltener Vogel',
+			wofuer: 'Meiste seltene Erfolge',
+			text: (n: number) => `${anzahl(n, 'Erfolg', 'Erfolge')}, die sonst kaum jemand hat.`
+		},
+		geschenke: {
+			titel: 'Weihnachtswunder',
+			wofuer: 'Meiste verschenkte Spiele',
+			text: (n: number) =>
+				`${anzahl(n, 'Geschenk', 'Geschenke')} verschickt. Bitte alle mal nett sein.`
+		},
+		linux: {
+			titel: 'Pinguin am Bande',
+			wofuer: 'Größter Anteil unter Linux, auf Deck oder Steam Machine',
+			text: (anteil: number) => `${prozent(anteil)} der Spielzeit ohne Windows.`
+		},
+		sofa: {
+			titel: 'Sofaplatz',
+			wofuer: 'Größter Anteil mit Controller',
+			text: (anteil: number) => `${prozent(anteil)} der Spielzeit mit Controller in der Hand.`
+		},
+		stammtisch: {
+			titel: 'Stammtischrede',
+			wofuer: 'Meiste Rezensionen und Forenbeiträge',
+			text: (n: number) => `${anzahl(n, 'Wortmeldung', 'Wortmeldungen')} auf Steam.`
+		}
+	}
+};
+
+/** Jede weitere Sprache muss genau diese Texte liefern, sonst meckert die Typprüfung. */
+export type Texte = typeof de;

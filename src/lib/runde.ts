@@ -1,6 +1,7 @@
 /** Um dieses Jahr geht es. Fürs nächste nur hier ändern. */
 export const JAHR = 2026;
 export const HOECHSTENS = 12;
+export const STEAMID = /^7656119\d{10}$/;
 
 /** Wimpelfarben, alle dunkel genug für weiße Schrift. */
 export const FARBEN = [

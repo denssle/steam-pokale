@@ -5,7 +5,7 @@ adapter-node, ohne Datenbank: Die Runde steckt in der URL (`/runde?p=<steamid>&p
 
 ```sh
 npm install
-npm run dev      # http://localhost:5173, Demo unter /runde?demo
+npm run dev      # http://localhost:5173, Login braucht STEAM_API_KEY in .env
 npm test
 npm run check
 ```
@@ -28,8 +28,11 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 
 ## Aufbau
 
-- `src/lib/pokale.ts`: Pokal-Regeln, Ähnlichkeit, gemeinsame Spiele. Neuer Pokal = neuer Eintrag in `REGELN`.
-- `src/lib/server/eingabe.ts`: erkennt eingefügte Links. Abruf-Adressen baut immer der Server selbst.
+- `src/lib/pokale.ts`: Pokal-Regeln, Ähnlichkeit, gemeinsame Spiele. Neuer Pokal = neuer Eintrag in
+  `REGELN` und seine Texte in jeder Sprache.
+- `src/lib/texte/`: alle Texte, Deutsch und Englisch. `de.ts` gibt die Form vor, fehlt in einer anderen
+  Sprache etwas, scheitert die Typprüfung. Es gilt das Cookie `sprache` (Knopf in der Fußzeile), sonst
+  `Accept-Language`. In der URL steht die Sprache nicht: Geteilte Links sieht jeder in seiner eigenen.
 - `src/lib/server/steam.ts`: was wir Steam fragen. Rückblicke gelten eine Stunde, „privat“ in der
   Freundesliste zehn Minuten, sonst 20 Sekunden. Alles nur im Arbeitsspeicher.
 - `src/lib/server/abruf.ts`: jeder Abruf bei Steam geht hier durch. Je Minute 400 insgesamt, 100 je
@@ -37,7 +40,7 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   (`src/hooks.server.ts`).
 - `src/lib/runde.ts`: das Jahr (`JAHR`) und die Größe der Runde.
 - `src/lib/server/umwandeln.ts`: Rohdaten → `Rueckblick`.
-- `src/lib/server/demo.ts`: erfundene Demo-Runde.
+- `src/lib/testrunde.ts`: erfundene Runde, nur für die Tests.
 
 ## Offen
 
@@ -54,5 +57,5 @@ Rauchtest, dann per rsync auf den Uberspace und Neustart. Online unter
 - Dienst `steam-pokale` (`~/etc/services.d/steam-pokale.ini`, mit `PORT` 5176 und `ORIGIN`).
   Log: `supervisorctl tail -5000 steam-pokale stderr`
 - `STEAM_API_KEY` steht nur auf dem Server in `~/etc/steam-pokale.env` (0600), lokal in `.env`.
-  Fehlt er, verschwindet der Login-Knopf, der Rest läuft weiter.
+  Fehlt er, verschwindet der Login-Knopf. Neue Runden gehen dann nicht, geteilte Links schon.
 - Secrets: `UBERSPACE_HOST`, `UBERSPACE_USER`, `DEPLOY_KEY_PRIVATE`.

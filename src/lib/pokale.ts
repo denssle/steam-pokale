@@ -1,16 +1,15 @@
-import { anzahl, dauer, prozent, zahl } from './format.js';
+import type { Texte } from './texte/index.js';
 import type { Rueckblick, Spiel, Spielnamen } from './typen.js';
 
 /** Erst ab so vielen Jahren gilt ein Spiel als Fundstück. */
 const ALT_AB_JAHREN = 15;
 
 interface PokalRegel {
-	id: string;
-	titel: string;
-	wofuer: string;
+	/** Titel und Sprüche stehen unter diesem Namen in `texte/`. */
+	id: keyof Texte['pokale'];
 	/** Höchster Wert gewinnt; 0 heißt: nicht im Rennen. */
 	wert: (r: Rueckblick, jahr: number) => number;
-	begruendung: (r: Rueckblick, namen: Spielnamen, jahr: number) => string;
+	begruendung: (r: Rueckblick, t: Texte, namen: Spielnamen, jahr: number) => string;
 }
 
 export interface Pokal {
@@ -22,7 +21,7 @@ export interface Pokal {
 }
 
 const summe = (zahlen: number[]) => zahlen.reduce((a, b) => a + b, 0);
-const spielname = (appid: number, namen: Spielnamen) => namen[appid] ?? `Spiel Nr. ${appid}`;
+const spielname = (appid: number, namen: Spielnamen, t: Texte) => namen[appid] ?? t.spiel(appid);
 export const lieblingsspiel = (r: Rueckblick): Spiel | undefined =>
 	r.spiele.reduce<Spiel | undefined>((a, b) => (!a || b.sekunden > a.sekunden ? b : a), undefined);
 
@@ -30,13 +29,6 @@ export const lieblingsspiel = (r: Rueckblick): Spiel | undefined =>
 export const spielezahl = (r: Rueckblick) => r.spiele.filter((s) => !s.demo).length;
 /** Darunter steht gerundet „0 %“ in der Begründung, das ist keinen Pokal wert. */
 const abEinemProzent = (anteil: number) => (anteil >= 0.01 ? anteil : 0);
-
-function arbeitswochen(sekunden: number): string {
-	const wochen = Math.round(sekunden / 3600 / 40);
-	if (wochen === 0) return 'Nicht mal eine halbe Arbeitswoche, und das reicht hier schon.';
-	if (wochen === 1) return 'Das ist eine Arbeitswoche, unbezahlt.';
-	return `Das sind ${zahl(wochen)} Arbeitswochen, unbezahlt.`;
-}
 
 const alteSpiele = (r: Rueckblick, jahr: number) =>
 	r.spiele.filter((s) => s.erschienen !== null && jahr - s.erschienen >= ALT_AB_JAHREN);
@@ -48,119 +40,88 @@ const neue = (r: Rueckblick) => r.spiele.filter((s) => !s.demo && s.neu);
 export const REGELN: PokalRegel[] = [
 	{
 		id: 'vollzeit',
-		titel: 'Vollzeitstelle',
-		wofuer: 'Meiste Spielzeit',
 		wert: (r) => r.sekunden,
-		begruendung: (r) => `${dauer(r.sekunden)} gespielt. ${arbeitswochen(r.sekunden)}`
+		begruendung: (r, t) => t.pokale.vollzeit.text(r.sekunden, Math.round(r.sekunden / 3600 / 40))
 	},
 	{
 		id: 'monogam',
-		titel: 'Treue Seele',
-		wofuer: 'Größter Anteil für ein einziges Spiel',
 		wert: (r) => (r.sekunden ? (lieblingsspiel(r)?.sekunden ?? 0) / r.sekunden : 0),
-		begruendung: (r, namen) => {
+		begruendung: (r, t, namen) => {
 			const s = lieblingsspiel(r)!;
-			return `${prozent(s.sekunden / r.sekunden)} der Zeit nur ${spielname(s.appid, namen)}. Andere Spiele wissen Bescheid.`;
+			return t.pokale.monogam.text(s.sekunden / r.sekunden, spielname(s.appid, namen, t));
 		}
 	},
 	{
 		id: 'probiert',
-		titel: 'Nur mal probiert',
-		wofuer: 'Meiste Spiele, die genau einmal gestartet wurden',
 		wert: (r) => einmalige(r).length,
-		begruendung: (r) =>
-			`${anzahl(einmalige(r).length, 'Spiel', 'Spiele')} gestartet und nie wiedergekommen.`
+		begruendung: (r, t) => t.pokale.probiert.text(einmalige(r).length)
 	},
 	{
 		id: 'buffet',
-		titel: 'Buffetfräse',
-		wofuer: 'Meiste verschiedene Spiele',
 		wert: spielezahl,
-		begruendung: (r) => `${anzahl(spielezahl(r), 'Spiel', 'Spiele')} auf dem Teller gehabt.`
+		begruendung: (r, t) => t.pokale.buffet.text(spielezahl(r))
 	},
 	{
 		id: 'serie',
-		titel: 'Dauerbrenner',
-		wofuer: 'Längste Serie am Stück',
 		wert: (r) => r.serie,
-		begruendung: (r) => `${anzahl(r.serie, 'Tag', 'Tage')} hintereinander gespielt.`
+		begruendung: (r, t) => t.pokale.serie.text(r.serie)
 	},
 	{
 		id: 'sitzfleisch',
-		titel: 'Sitzfleisch',
-		wofuer: 'Längste Sitzung im Schnitt',
 		wert: (r) => (r.sitzungen ? r.sekunden / r.sitzungen : 0),
-		begruendung: (r) => `${dauer(r.sekunden / r.sitzungen)} pro Sitzung. Im Schnitt!`
+		begruendung: (r, t) => t.pokale.sitzfleisch.text(r.sekunden / r.sitzungen)
 	},
 	{
 		id: 'drehtuer',
-		titel: 'Drehtür',
-		wofuer: 'Meiste Spielstarts',
 		wert: (r) => r.sitzungen,
-		begruendung: (r) => `${zahl(r.sitzungen)}-mal „nur kurz“ reingeschaut.`
+		begruendung: (r, t) => t.pokale.drehtuer.text(r.sitzungen)
 	},
 	{
 		id: 'archaeologie',
-		titel: 'Grabungsleitung',
-		wofuer: `Meiste Zeit in Spielen ab ${ALT_AB_JAHREN} Jahren`,
 		wert: (r, jahr) => summe(alteSpiele(r, jahr).map((s) => s.sekunden)),
-		begruendung: (r, namen, jahr) => {
-			const alt = alteSpiele(r, jahr);
+		begruendung: (r, t, namen, jahr) => {
 			const liebstes = liebstesAltes(r, jahr)!;
-			return `${dauer(summe(alt.map((s) => s.sekunden)))} in Antiquitäten, allen voran ${spielname(liebstes.appid, namen)} (${liebstes.erschienen}).`;
+			return t.pokale.archaeologie.text(
+				summe(alteSpiele(r, jahr).map((s) => s.sekunden)),
+				spielname(liebstes.appid, namen, t),
+				liebstes.erschienen!
+			);
 		}
 	},
 	{
 		id: 'neuland',
-		titel: 'Immer was Neues',
-		wofuer: 'Meiste Spiele zum ersten Mal gespielt',
 		wert: (r) => neue(r).length,
-		begruendung: (r) =>
-			`${anzahl(neue(r).length, 'Neuzugang', 'Neuzugänge')}. Der Stapel der Schande wächst mit.`
+		begruendung: (r, t) => t.pokale.neuland.text(neue(r).length)
 	},
 	{
 		id: 'erfolge',
-		titel: 'Streberurkunde',
-		wofuer: 'Meiste Erfolge',
 		wert: (r) => r.erfolge,
-		begruendung: (r) => `${anzahl(r.erfolge, 'Erfolg', 'Erfolge')} freigeschaltet.`
+		begruendung: (r, t) => t.pokale.erfolge.text(r.erfolge)
 	},
 	{
 		id: 'selten',
-		titel: 'Seltener Vogel',
-		wofuer: 'Meiste seltene Erfolge',
 		wert: (r) => r.selteneErfolge,
-		begruendung: (r) =>
-			`${anzahl(r.selteneErfolge, 'Erfolg', 'Erfolge')}, die sonst kaum jemand hat.`
+		begruendung: (r, t) => t.pokale.selten.text(r.selteneErfolge)
 	},
 	{
 		id: 'geschenke',
-		titel: 'Weihnachtswunder',
-		wofuer: 'Meiste verschenkte Spiele',
 		wert: (r) => r.geschenke,
-		begruendung: (r) =>
-			`${anzahl(r.geschenke, 'Geschenk', 'Geschenke')} verschickt. Bitte alle mal nett sein.`
+		begruendung: (r, t) => t.pokale.geschenke.text(r.geschenke)
 	},
 	{
 		id: 'linux',
-		titel: 'Pinguin am Bande',
-		wofuer: 'Größter Anteil unter Linux, auf Deck oder Steam Machine',
 		wert: (r) => abEinemProzent(r.anteilLinux),
-		begruendung: (r) => `${prozent(r.anteilLinux)} der Spielzeit ohne Windows.`
+		begruendung: (r, t) => t.pokale.linux.text(r.anteilLinux)
 	},
 	{
 		id: 'sofa',
-		titel: 'Sofaplatz',
-		wofuer: 'Größter Anteil mit Controller',
 		wert: (r) => abEinemProzent(r.anteilController),
-		begruendung: (r) => `${prozent(r.anteilController)} der Spielzeit mit Controller in der Hand.`
+		begruendung: (r, t) => t.pokale.sofa.text(r.anteilController)
 	},
 	{
 		id: 'stammtisch',
-		titel: 'Stammtischrede',
-		wofuer: 'Meiste Rezensionen und Forenbeiträge',
 		wert: (r) => r.beitraege,
-		begruendung: (r) => `${anzahl(r.beitraege, 'Wortmeldung', 'Wortmeldungen')} auf Steam.`
+		begruendung: (r, t) => t.pokale.stammtisch.text(r.beitraege)
 	}
 ];
 
@@ -171,21 +132,27 @@ export const genannteSpiele = (runde: Rueckblick[], jahr: number): number[] =>
 	);
 
 /** Verteilt die Pokale. Allein kann man nichts gewinnen, dafür braucht es eine Runde. */
-export function vergebePokale(runde: Rueckblick[], namen: Spielnamen, jahr: number): Pokal[] {
+export function vergebePokale(
+	runde: Rueckblick[],
+	namen: Spielnamen,
+	jahr: number,
+	t: Texte
+): Pokal[] {
 	if (runde.length < 2) return [];
 	return REGELN.flatMap((regel) => {
 		const werte = runde.map((r) => regel.wert(r, jahr));
 		const bester = Math.max(...werte);
 		// Haben alle dasselbe, ist es keine Leistung.
 		if (bester <= 0 || werte.every((w) => w === bester)) return [];
+		const { titel, wofuer } = t.pokale[regel.id];
 		return [
 			{
 				id: regel.id,
-				titel: regel.titel,
-				wofuer: regel.wofuer,
+				titel,
+				wofuer: typeof wofuer === 'string' ? wofuer : wofuer(ALT_AB_JAHREN),
 				gewinner: runde
 					.filter((_, i) => werte[i] === bester)
-					.map((r) => ({ steamid: r.steamid, begruendung: regel.begruendung(r, namen, jahr) }))
+					.map((r) => ({ steamid: r.steamid, begruendung: regel.begruendung(r, t, namen, jahr) }))
 			}
 		];
 	});

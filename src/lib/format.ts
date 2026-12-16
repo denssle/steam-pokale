@@ -1,20 +1,27 @@
-const zahl0 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 0 });
-const zahl1 = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 1 });
+/** Zahlen, Zeiten und Aufzählungen in der jeweiligen Sprache. */
+export function formate(gebiet: string, einheit: { unterEiner: string; min: string; std: string }) {
+	const zahl0 = new Intl.NumberFormat(gebiet, { maximumFractionDigits: 0 });
+	const zahl1 = new Intl.NumberFormat(gebiet, { maximumFractionDigits: 1 });
+	const anteil = new Intl.NumberFormat(gebiet, { style: 'percent', maximumFractionDigits: 0 });
+	const liste = new Intl.ListFormat(gebiet, { type: 'conjunction' });
+	const monat = new Intl.DateTimeFormat(gebiet, { month: 'long', timeZone: 'UTC' });
+	const zahl = (n: number) => zahl0.format(n);
 
-export const zahl = (n: number) => zahl0.format(n);
-export const prozent = (anteil: number) => `${zahl0.format(anteil * 100)} %`;
-
-export function dauer(sekunden: number): string {
-	if (sekunden < 60) return 'unter 1 Min.';
-	if (sekunden < 3600) return `${zahl0.format(sekunden / 60)} Min.`;
-	const stunden = sekunden / 3600;
-	return `${(stunden < 10 ? zahl1 : zahl0).format(stunden)} Std.`;
+	return {
+		zahl,
+		/** 0,5 → „50 %“ */
+		prozent: (n: number) => anteil.format(n),
+		dauer(sekunden: number): string {
+			if (sekunden < 60) return einheit.unterEiner;
+			if (sekunden < 3600) return `${zahl(sekunden / 60)} ${einheit.min}`;
+			const stunden = sekunden / 3600;
+			return `${(stunden < 10 ? zahl1 : zahl0).format(stunden)} ${einheit.std}`;
+		},
+		/** „1 Spiel“, „3 Spiele“ */
+		anzahl: (n: number, eins: string, viele: string) => `${zahl(n)} ${n === 1 ? eins : viele}`,
+		/** „Anna“, „Anna und Ben“, „Anna, Ben und Cem“ */
+		aufzaehlung: (namen: string[]) => liste.format(namen),
+		/** 0 = Januar */
+		monat: (m: number) => monat.format(Date.UTC(2026, m, 1))
+	};
 }
-
-/** „1 Spiel“, „3 Spiele“ */
-export const anzahl = (n: number, eins: string, viele: string) =>
-	`${zahl(n)} ${n === 1 ? eins : viele}`;
-
-/** „Anna“, „Anna und Ben“, „Anna, Ben und Cem“ */
-export const aufzaehlung = (namen: string[]) =>
-	new Intl.ListFormat('de-DE', { type: 'conjunction' }).format(namen);

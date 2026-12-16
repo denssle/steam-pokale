@@ -1,11 +1,12 @@
 <script lang="ts">
 	import Pokal from '#lib/Pokal.svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
-	import { aufzaehlung, dauer, prozent, zahl } from '#lib/format.js';
-	import { JAHR } from '#lib/runde.js';
+	import Satz from '#lib/Satz.svelte';
+	import { TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const t = $derived(TEXTE[data.sprache]);
 	let kopiert = $state(false);
 
 	const wer = $derived(new Map(data.leute.map((p) => [p.steamid, p])));
@@ -16,21 +17,6 @@
 				)
 			: []
 	);
-	const MONATE = [
-		'Januar',
-		'Februar',
-		'März',
-		'April',
-		'Mai',
-		'Juni',
-		'Juli',
-		'August',
-		'September',
-		'Oktober',
-		'November',
-		'Dezember'
-	];
-
 	async function kopiere() {
 		await navigator.clipboard.writeText(location.href);
 		kopiert = true;
@@ -38,24 +24,20 @@
 	}
 </script>
 
-<svelte:head><title>Pokalverleihung {data.jahr} – Steam-Pokale</title></svelte:head>
+<svelte:head><title>{t.runde.titel(data.jahr)} – {t.seite}</title></svelte:head>
 
 <header class="band">
-	<h1>Pokalverleihung {data.jahr}</h1>
+	<h1>{t.runde.titel(data.jahr)}</h1>
 	<p class="unter">
-		{#if data.demo}
-			Demo-Runde: Schorsch, Biggi und Kalle sind erfunden. <a href="/">Eigene Runde starten</a>
-		{:else if data.leute.length}
-			Angetreten: {aufzaehlung(data.leute.map((p) => p.name))}.
+		{#if data.leute.length}
+			{t.runde.angetreten(data.leute.map((p) => p.name))}
 		{:else}
-			Noch ist niemand angetreten.
+			{t.runde.niemand}
 		{/if}
 	</p>
-	{#if !data.demo}
-		<button type="button" onclick={kopiere}>
-			{kopiert ? 'Link kopiert' : 'Link zur Runde kopieren'}
-		</button>
-	{/if}
+	<button type="button" onclick={kopiere}>
+		{kopiert ? t.runde.kopiert : t.runde.kopieren}
+	</button>
 </header>
 
 {#if data.fehlende.length}
@@ -64,12 +46,12 @@
 			{#each data.fehlende as f (f.steamid)}
 				<li>
 					{#if f.status === 'privat'}
-						<strong>{f.name}</strong> hält den Rückblick unter Verschluss. Unten auf
-						<a href="https://store.steampowered.com/replay" rel="noreferrer">Steam Replay</a> auf „Öffentlich“
-						stellen, kurz warten, neu laden.
+						<strong>{f.name}</strong><Satz
+							text={t.runde.privat}
+							href="https://store.steampowered.com/replay"
+						/>
 					{:else}
-						<strong>{f.name}</strong>: Steam hat gerade keinen Rückblick geliefert. Lade die Seite
-						gleich noch mal.
+						<strong>{f.name}</strong>{t.runde.fehler}
 					{/if}
 				</li>
 			{/each}
@@ -79,24 +61,30 @@
 
 {#if data.leute.length}
 	<section class="band papier">
-		<h2>Tabelle</h2>
+		<h2>{t.runde.tabelle}</h2>
 		<div class="scroll">
 			<table>
 				<thead>
 					<tr>
-						<th>Platz</th><th>Name</th><th class="z">Zeit</th><th class="z">Spiele</th>
-						<th class="z">Serie</th><th class="z">Erfolge</th><th class="breit">Lieblingsspiel</th>
+						<th>{t.runde.platz}</th><th>{t.runde.name}</th><th class="z">{t.runde.zeit}</th><th
+							class="z"
+						>
+							{t.runde.spiele}
+						</th>
+						<th class="z">{t.runde.serie}</th><th class="z">{t.runde.erfolge}</th><th class="breit">
+							{t.runde.liebling}
+						</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each data.leute as p, i (p.steamid)}
 						<tr>
-							<td class="platz">{i + 1}.</td>
+							<td class="platz">{t.runde.rang(i + 1)}</td>
 							<td class="name"><Wimpel name={p.name} farbe={p.farbe} /> {p.name}</td>
-							<td class="z">{dauer(p.sekunden)}</td>
-							<td class="z">{zahl(p.spiele)}</td>
-							<td class="z">{zahl(p.serie)} T.</td>
-							<td class="z">{zahl(p.erfolge)}</td>
+							<td class="z">{t.f.dauer(p.sekunden)}</td>
+							<td class="z">{t.f.zahl(p.spiele)}</td>
+							<td class="z">{t.runde.tage(p.serie)}</td>
+							<td class="z">{t.f.zahl(p.erfolge)}</td>
 							<td class="breit">{p.liebling ?? '–'}</td>
 						</tr>
 					{/each}
@@ -108,7 +96,7 @@
 
 {#if data.pokale.length}
 	<section class="band">
-		<h2>Die Pokale</h2>
+		<h2>{t.runde.pokale}</h2>
 		<ul class="pokale">
 			{#each data.pokale as p, i (p.id)}
 				<li>
@@ -127,22 +115,21 @@
 		</ul>
 		{#if leerAus.length}
 			<p class="trost">
-				Trostpreis: Für {aufzaehlung(leerAus.map((p) => p.name))} gibt es eine Bockwurst. Dabei sein ist
-				alles.
+				{t.runde.trost(leerAus.map((p) => p.name))}
 			</p>
 		{/if}
 	</section>
 {:else if data.leute.length === 1}
 	<section class="band">
-		<h2>Allein gewinnt man keine Pokale</h2>
-		<p>Hol unten noch jemanden dazu, dann wird verliehen.</p>
+		<h2>{t.runde.allein}</h2>
+		<p>{t.runde.alleinText}</p>
 	</section>
 {/if}
 
 {#if data.seelenverwandt}
 	{@const paarungen = [
-		{ titel: 'Seelenverwandt', paar: data.seelenverwandt },
-		...(data.kulturschock ? [{ titel: 'Kulturschock', paar: data.kulturschock }] : [])
+		{ titel: t.runde.seelenverwandt, paar: data.seelenverwandt },
+		...(data.kulturschock ? [{ titel: t.runde.kulturschock, paar: data.kulturschock }] : [])
 	]}
 	<section class="band paare">
 		<div class="spalten">
@@ -150,13 +137,13 @@
 				{@const a = wer.get(paar.a)!}
 				{@const b = wer.get(paar.b)!}
 				<div>
-					<h2>{data.kulturschock ? titel : 'Geschmackstest'}</h2>
+					<h2>{data.kulturschock ? titel : t.runde.geschmackstest}</h2>
 					<p class="duo">
 						<Wimpel name={a.name} farbe={a.farbe} gross />
 						<Wimpel name={b.name} farbe={b.farbe} gross />
-						<strong>{prozent(paar.aehnlichkeit)}</strong>
+						<strong>{t.f.prozent(paar.aehnlichkeit)}</strong>
 					</p>
-					<p>So ähnlich ist der Genre-Geschmack von {a.name} und {b.name}.</p>
+					<p>{t.runde.aehnlich(a.name, b.name)}</p>
 				</div>
 			{/each}
 		</div>
@@ -165,7 +152,7 @@
 
 {#if data.leute.length > 1}
 	<section class="band papier">
-		<h2>Das habt ihr gemeinsam</h2>
+		<h2>{t.runde.gemeinsam}</h2>
 		{#if data.gemeinsam.length}
 			<ul class="gemeinsam">
 				{#each data.gemeinsam as g (g.appid)}
@@ -176,42 +163,23 @@
 								{@const person = wer.get(s.steamid)!}
 								<span class="anteil">
 									<Wimpel name={person.name} farbe={person.farbe} />
-									{person.name}: {dauer(s.sekunden)}
+									{person.name}: {t.f.dauer(s.sekunden)}
 								</span>
 							{/each}
 						</p>
 						<p class="leise">
 							{#if g.monate.length}
-								Im selben Monat gespielt: {aufzaehlung(g.monate.map((m) => MONATE[m]))}.
+								{t.runde.selberMonat(g.monate.map(t.f.monat))}
 							{:else}
-								Nie im selben Monat gespielt. Schön aneinander vorbei.
+								{t.runde.nieGleichzeitig}
 							{/if}
 						</p>
 					</li>
 				{/each}
 			</ul>
 		{:else}
-			<p>Kein einziges Spiel. Worüber redet ihr eigentlich?</p>
+			<p>{t.runde.nichtsGemeinsam}</p>
 		{/if}
-	</section>
-{/if}
-
-{#if !data.demo}
-	<section class="band">
-		<form method="POST" action="/">
-			<h2><label for="wer">Noch jemanden dazuholen</label></h2>
-			{#each data.ids as id (id)}<input type="hidden" name="wer" value={id} />{/each}
-			<div class="zeile">
-				<input
-					id="wer"
-					name="wer"
-					required
-					placeholder="https://s.team/y{JAHR % 100}/…"
-					autocapitalize="off"
-				/>
-				<button>Dazuholen</button>
-			</div>
-		</form>
 	</section>
 {/if}
 
@@ -340,17 +308,5 @@
 	.leise {
 		color: var(--leise);
 		margin-top: 6px;
-	}
-	form {
-		display: grid;
-		gap: 14px;
-	}
-	.zeile {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 12px;
-	}
-	.zeile input {
-		flex: 1 1 260px;
 	}
 </style>

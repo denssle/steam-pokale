@@ -1,60 +1,52 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
-	import { anzahl, dauer, zahl } from '#lib/format.js';
+	import Satz from '#lib/Satz.svelte';
 	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
+	import { TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const t = $derived(TEXTE[data.sprache]);
 	const PLAETZE = HOECHSTENS - 1;
 	let gewaehlt = $state(untrack(() => data.offen.slice(0, PLAETZE).map((f) => f.steamid)));
 	let kopiert = $state(false);
 	const zuViele = $derived(gewaehlt.length > PLAETZE);
 
 	async function kopiere() {
-		await navigator.clipboard.writeText(
-			`Stell deinen Steam-Rückblick auf „Öffentlich“ (https://store.steampowered.com/replay, ganz unten), dann gibt es Pokale: ${location.origin}`
-		);
+		await navigator.clipboard.writeText(t.freunde.aufruf(location.origin));
 		kopiert = true;
 		setTimeout(() => (kopiert = false), 2500);
 	}
 </script>
 
-<svelte:head><title>Wer tritt an? – Steam-Pokale</title></svelte:head>
+<svelte:head><title>{t.freunde.titel} – {t.seite}</title></svelte:head>
 
 <header class="band">
-	<h1>Wer tritt an?</h1>
-	<form method="POST" action="/abmelden"><button class="still">Abmelden</button></form>
+	<h1>{t.freunde.titel}</h1>
+	<form method="POST" action="/abmelden"><button class="still">{t.abmelden}</button></form>
 </header>
 
 {#if data.meins === 'privat'}
 	<section class="band hinweis">
-		<p>
-			Dein eigener Rückblick ist noch unter Verschluss. Stell ihn unten auf
-			<a href="https://store.steampowered.com/replay" rel="noreferrer">Steam Replay</a> auf „Öffentlich“
-			und lade die Seite nach einer halben Minute neu.
-		</p>
+		<p><Satz text={t.freunde.selbstZu} href="https://store.steampowered.com/replay" /></p>
 	</section>
 {/if}
 
 <main class="band papier">
 	{#if data.liste === 'privat'}
-		<h2>Steam verrät uns deine Freunde nicht</h2>
+		<h2>{t.freunde.listePrivat}</h2>
 		<p>
-			Deine Freundesliste ist nicht öffentlich. Du kannst das in den
-			<a href="https://steamcommunity.com/my/edit/settings" rel="noreferrer">
-				Privatsphäre-Einstellungen
-			</a>
-			ändern oder die Links <a href="/">von Hand einfügen</a>.
+			<Satz text={t.freunde.listePrivatText} href="https://steamcommunity.com/my/edit/settings" />
 		</p>
 	{:else if data.liste === 'fehler'}
-		<h2>Steam antwortet gerade nicht</h2>
-		<p>Lade die Seite gleich noch mal oder füge die Links <a href="/">von Hand ein</a>.</p>
+		<h2>{t.freunde.listeFehler}</h2>
+		<p>{t.freunde.listeFehlerText}</p>
 	{:else}
 		{#if data.offen.length}
 			<form method="GET" action="/runde">
-				<h2>{anzahl(data.offen.length, 'Freund hat', 'Freunde haben')} freigegeben</h2>
-				<p>Du bist gesetzt. Dazu passen noch bis zu {PLAETZE} Leute.</p>
+				<h2>{t.freunde.offen(data.offen.length)}</h2>
+				<p>{t.freunde.gesetzt(PLAETZE)}</p>
 				<input type="hidden" name="p" value={data.ich} />
 				<ul>
 					{#each data.offen as f, i (f.steamid)}
@@ -63,43 +55,32 @@
 								<input type="checkbox" name="p" value={f.steamid} bind:group={gewaehlt} />
 								<Wimpel name={f.name} farbe={FARBEN[i % FARBEN.length]} />
 								<span class="name">{f.name}</span>
-								<span class="zeit">{dauer(f.sekunden)}</span>
+								<span class="zeit">{t.f.dauer(f.sekunden)}</span>
 							</label>
 						</li>
 					{/each}
 				</ul>
 				{#if zuViele}<p class="meldung" role="alert">
-						Zu viele. Nimm {gewaehlt.length - PLAETZE} wieder raus.
+						{t.freunde.zuViele(gewaehlt.length - PLAETZE)}
 					</p>{/if}
-				<button disabled={zuViele || !gewaehlt.length}>Pokale verleihen</button>
+				<button disabled={zuViele || !gewaehlt.length}>{t.verleihen}</button>
 			</form>
 		{:else}
-			<h2>Noch hat niemand freigegeben</h2>
-			<p>Da hilft nur Gruppenzwang.</p>
+			<h2>{t.freunde.niemand}</h2>
+			<p>{t.freunde.niemandText}</p>
 		{/if}
 		<aside>
 			{#if data.zu}
-				<p>
-					{data.zu === 1
-						? 'Ein Freund hält den Rückblick noch unter Verschluss oder hat keinen.'
-						: `${zahl(data.zu)} Freunde halten den Rückblick noch unter Verschluss oder haben keinen.`}
-					Frische Freigaben tauchen hier nach spätestens zehn Minuten auf.
-				</p>
+				<p>{t.freunde.zu(data.zu)}</p>
 				<button type="button" onclick={kopiere}>
-					{kopiert ? 'Kopiert' : 'Aufruf für den Gruppenchat kopieren'}
+					{kopiert ? t.freunde.kopiert : t.freunde.kopieren}
 				</button>
 			{/if}
 			{#if data.fehler}
-				<p>
-					{anzahl(data.fehler, 'Rückblick ließ', 'Rückblicke ließen')} sich gerade nicht prüfen. Lade
-					die Seite in einer Minute neu.
-				</p>
+				<p>{t.freunde.fehler(data.fehler)}</p>
 			{/if}
 			{#if data.ungeprueft}
-				<p>
-					Du hast sehr viele Freunde, {data.ungeprueft} davon haben wir nicht geprüft. Sie lassen sich
-					in der Runde per Link dazuholen.
-				</p>
+				<p>{t.freunde.ungeprueft(data.ungeprueft)}</p>
 			{/if}
 		</aside>
 	{/if}

@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('$app/env/private', () => ({ STEAM_API_KEY: 'GEHEIM' }));
 
 const ICH = '76561197960287930';
-const profilXml = `<steamID64>${ICH}</steamID64><steamID><![CDATA[Gabe]]></steamID>`;
+const profilXml = '<steamID><![CDATA[Gabe]]></steamID>';
 const privat = () => new Response('{"response":{}}', { headers: { 'x-eresult': '15' } });
 const offen = () => Response.json({ response: { stats: { playtime_stats: {} } } });
 
@@ -79,7 +79,7 @@ describe('Rückblicke', () => {
 	it('merken sich keinen Ersatznamen', async () => {
 		profil = () => new Response('', { status: 429 });
 		const { holeRueckblick } = await lade();
-		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: 'Spieler 7930' } });
+		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: '' } });
 		profil = () => new Response(profilXml);
 		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: 'Gabe' } });
 		expect(zahlRueckblicke()).toBe(1);
@@ -96,17 +96,26 @@ describe('Rückblicke', () => {
 describe('Spielnamen', () => {
 	it('fragen auch namenlose Spiele nicht jedes Mal neu an', async () => {
 		const { holeSpielnamen } = await lade();
-		expect(await holeSpielnamen([620, 99])).toEqual({ 620: 'Portal 2' });
-		await holeSpielnamen([620, 99]);
+		expect(await holeSpielnamen([620, 99], 'de')).toEqual({ 620: 'Portal 2' });
+		await holeSpielnamen([620, 99], 'de');
 		expect(abgerufen).toHaveLength(1);
 	});
 	it('versuchen es nach einem Fehler gleich wieder', async () => {
 		const gut = spiele;
 		spiele = () => new Response('', { status: 503 });
 		const { holeSpielnamen } = await lade();
-		expect(await holeSpielnamen([620])).toEqual({});
+		expect(await holeSpielnamen([620], 'de')).toEqual({});
 		spiele = gut;
-		expect(await holeSpielnamen([620])).toEqual({ 620: 'Portal 2' });
+		expect(await holeSpielnamen([620], 'de')).toEqual({ 620: 'Portal 2' });
+	});
+});
+
+describe('Spielnamen je Sprache', () => {
+	it('kommen sich nicht in die Quere', async () => {
+		const { holeSpielnamen } = await lade();
+		await holeSpielnamen([620], 'de');
+		await holeSpielnamen([620], 'en');
+		expect(abgerufen.map((u) => /german|english/.exec(u)?.[0])).toEqual(['german', 'english']);
 	});
 });
 

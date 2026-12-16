@@ -3,19 +3,21 @@
 	import '@fontsource-variable/archivo';
 	import '../app.css';
 	import { page } from '$app/state';
+	import { TEXTE } from '#lib/texte/index.js';
 
 	let { children, data } = $props();
+	const t = $derived(TEXTE[data.sprache]);
 	// Start- und Freundesseite haben ihre eigenen Knöpfe, überall sonst steht er oben.
 	const eigenerKnopf = $derived(!page.error && ['/', '/freunde'].includes(page.url.pathname));
 </script>
 
 {#if data.login && !eigenerKnopf}
-	<nav class="band" aria-label="Anmeldung">
-		<a href="/">Steam-Pokale</a>
+	<nav class="band" aria-label={t.anmeldung}>
+		<a href="/">{t.seite}</a>
 		{#if data.angemeldet}
-			<a class="knopf" href="/freunde">Zu deinen Freunden</a>
+			<a class="knopf" href="/freunde">{t.zuDenFreunden}</a>
 		{:else}
-			<a class="knopf" href="/login" data-sveltekit-reload>Mit Steam anmelden</a>
+			<a class="knopf" href="/login" data-sveltekit-reload>{t.anmelden}</a>
 		{/if}
 	</nav>
 {/if}
@@ -23,11 +25,15 @@
 {@render children()}
 
 <footer class="band">
-	<p>
-		Privates Spaßprojekt, gehört nicht zu Valve oder Steam. Wir lesen nur Rückblicke, die ihre
-		Besitzer auf „Öffentlich“ gestellt haben, und merken sie uns höchstens eine Stunde im
-		Arbeitsspeicher. Wer sich anmeldet, bekommt dafür ein Cookie, das nach zwölf Stunden verfällt.
-	</p>
+	<p>{t.fuss}</p>
+	<form method="POST" action="/sprache">
+		<input type="hidden" name="zurueck" value={page.url.pathname + page.url.search} />
+		{#if data.sprache === 'de'}
+			<button name="sprache" value="en" lang="en">Switch to English</button>
+		{:else}
+			<button name="sprache" value="de" lang="de">Auf Deutsch umschalten</button>
+		{/if}
+	</form>
 </footer>
 
 <style>
@@ -52,6 +58,16 @@
 	}
 	footer p {
 		max-width: 70ch;
+	}
+	footer form {
+		margin-top: 16px;
+	}
+	footer button {
+		color: inherit;
+		background: none;
+		border: 2px solid currentColor;
+	}
+	footer > * {
 		margin-left: max(0px, calc((100% - 1120px) / 2));
 	}
 </style>

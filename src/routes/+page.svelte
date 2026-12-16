@@ -1,91 +1,54 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import Pokal from '#lib/Pokal.svelte';
-	import { HOECHSTENS, JAHR } from '#lib/runde.js';
+	import Satz from '#lib/Satz.svelte';
+	import { JAHR } from '#lib/runde.js';
+	import { TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
 
-	let { form, data }: PageProps = $props();
-	let laeuft = $state(false);
-	const REGAL = ['Vollzeitstelle', 'Sitzfleisch', 'Nur mal probiert', 'Treue Seele', 'Drehtür'];
+	let { data }: PageProps = $props();
+	const t = $derived(TEXTE[data.sprache]);
+	const REGAL = ['vollzeit', 'sitzfleisch', 'probiert', 'monogam', 'drehtuer'] as const;
 </script>
 
 <svelte:head>
-	<title>Steam-Pokale</title>
-	<meta
-		name="description"
-		content="Vergleicht eure Steam-Rückblicke {JAHR} und verleiht Pokale, um die niemand gebeten hat."
-	/>
+	<title>{t.seite}</title>
+	<meta name="description" content={t.start.beschreibung(JAHR)} />
 </svelte:head>
 
 <header class="band">
-	<h1>Wer hat am würdevollsten seine Zeit verzockt?</h1>
-	<p class="vorspann">
-		Steam zeigt jedem seinen Rückblick {JAHR}. Hier kommen sie nebeneinander, und dann gibt es
-		Pokale, um die niemand gebeten hat.
-	</p>
+	<h1>{t.start.titel}</h1>
+	<p class="vorspann">{t.start.vorspann(JAHR)}</p>
 	{#if data.fehlgeschlagen}
-		<p class="patzer" role="alert">
-			Die Anmeldung bei Steam hat nicht geklappt. Versuch es noch mal.
-		</p>
+		<p class="patzer" role="alert">{t.start.patzer}</p>
 	{/if}
 	{#if data.login}
 		<p class="anmelden">
 			{#if data.angemeldet}
-				<a class="knopf" href="/freunde">Zu deinen Freunden</a>
+				<a class="knopf" href="/freunde">{t.zuDenFreunden}</a>
 			{:else}
-				<a class="knopf" href="/login" data-sveltekit-reload>Mit Steam anmelden</a>
-				<span>Dann suchen wir deine Freunde selbst zusammen. Dein Passwort sieht nur Steam.</span>
+				<a class="knopf" href="/login" data-sveltekit-reload>{t.anmelden}</a>
+				<span>{t.start.anmeldeHinweis}</span>
 			{/if}
 		</p>
+	{:else}
+		<p class="patzer">{t.start.ohneLogin}</p>
 	{/if}
 	<div class="regal" aria-hidden="true">
-		{#each REGAL as titel, i (titel)}
-			<div><Pokal form={i} /><span>{titel}</span></div>
+		{#each REGAL as id, i (id)}
+			<div><Pokal form={i} /><span>{t.pokale[id].titel}</span></div>
 		{/each}
 	</div>
 </header>
 
 <main class="band papier">
-	<form
-		method="POST"
-		use:enhance={() => {
-			laeuft = true;
-			return async ({ update }) => {
-				await update({ reset: false });
-				laeuft = false;
-			};
-		}}
-	>
-		<h2><label for="wer">Wer ist dabei?</label></h2>
-		<p id="hilfe">
-			Ein Replay-Link, Profil-Link oder Profilname pro Zeile, bis zu {HOECHSTENS} Leute.
-		</p>
-		<textarea
-			id="wer"
-			name="wer"
-			rows="5"
-			aria-describedby="hilfe"
-			placeholder="https://s.team/y{JAHR % 100}/…"
-			autocapitalize="off"
-			spellcheck="false">{form?.eingabe ?? ''}</textarea
-		>
-		{#if form?.meldung}<p class="meldung" role="alert">{form.meldung}</p>{/if}
-		<div class="knoepfe">
-			<button disabled={laeuft}>{laeuft ? 'Steam wird befragt …' : 'Pokale verleihen'}</button>
-			<a href="/runde?demo">Erst mal die Demo-Runde ansehen</a>
-		</div>
-	</form>
-
 	<section>
-		<h2>So gibst du deinen Rückblick frei</h2>
+		<h2>{t.start.freigeben}</h2>
 		<ol>
-			<li>
-				<a href="https://store.steampowered.com/replay" rel="noreferrer">Steam Replay</a> öffnen und anmelden.
-			</li>
-			<li>Ganz unten die Sichtbarkeit auf „Öffentlich“ stellen. „Nur Freunde“ reicht nicht.</li>
-			<li>Link kopieren und hier einfügen.</li>
+			{#each t.start.schritte as schritt (schritt)}
+				<li><Satz text={schritt} href="https://store.steampowered.com/replay" /></li>
+			{/each}
 		</ol>
-		<p>Keine Lust mehr? Stell ihn wieder um, dann bist du spätestens nach einer Stunde raus.</p>
+		<p>{t.start.raus}</p>
 	</section>
 </main>
 
@@ -133,42 +96,14 @@
 		border-top: 6px solid #9a5c34;
 		padding: 9px 6px 12px;
 	}
-	main {
-		display: grid;
-		grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-		gap: 36px clamp(28px, 5vw, 72px);
-		padding-inline: max(5vw, 16px, calc((100% - 1120px) / 2));
-	}
-	main > * {
-		width: 100%;
-		margin: 0;
-	}
-	form {
-		display: grid;
-		gap: 12px;
-		align-content: start;
-	}
-	.knoepfe {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 12px 22px;
-	}
-	.meldung {
-		color: var(--rot);
-		font-weight: 650;
-		overflow-wrap: anywhere;
-	}
 	ol {
+		margin-block: 18px;
 		padding-left: 1.3em;
 	}
 	li {
 		margin-bottom: 8px;
 	}
 	@media (max-width: 720px) {
-		main {
-			grid-template-columns: minmax(0, 1fr);
-		}
 		.regal {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
 			font-size: 0.85rem;

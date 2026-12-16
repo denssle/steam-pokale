@@ -47,7 +47,8 @@ jobs:
           PORT=5176 ORIGIN=http://localhost:5176 node build > server.log 2>&1 &
           for i in $(seq 1 20); do
             if curl -fsS http://localhost:5176/api/health; then
-              curl -fsS 'http://localhost:5176/runde?demo' | grep -q 'Vollzeitstelle' && exit 0
+              curl -fsS http://localhost:5176/ | grep -q 'würdevollsten' &&
+                curl -fsS -H 'Accept-Language: en' http://localhost:5176/ | grep -q 'most dignity' && exit 0
             fi
             sleep 1
           done

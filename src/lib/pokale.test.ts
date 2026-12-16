@@ -8,31 +8,34 @@ import {
 	spielezahl,
 	vergebePokale
 } from './pokale.js';
+import { TEXTE } from './texte/index.js';
 import { Bremse } from './server/bremse.js';
-import { leseVerweis } from './server/eingabe.js';
-import { DEMO } from './server/demo.js';
+import { TESTRUNDE } from './testrunde.js';
 import { wandleUm } from './server/umwandeln.js';
 
 const leer = wandleUm('leer', 'Leer', {});
-const [schorsch, biggi] = DEMO;
-const pokal = (id: string, runde = DEMO) => vergebePokale(runde, {}, 2026).find((p) => p.id === id);
+const [schorsch, biggi] = TESTRUNDE;
+const pokal = (id: string, runde = TESTRUNDE) =>
+	vergebePokale(runde, {}, 2026, TEXTE.de).find((p) => p.id === id);
 
 describe('Pokale', () => {
 	it('gehen an den höchsten Wert', () => {
-		expect(pokal('vollzeit')?.gewinner.map((g) => g.steamid)).toEqual(['demo-1']);
-		expect(pokal('probiert')?.gewinner.map((g) => g.steamid)).toEqual(['demo-3']);
+		expect(pokal('vollzeit')?.gewinner.map((g) => g.steamid)).toEqual(['test-1']);
+		expect(pokal('probiert')?.gewinner.map((g) => g.steamid)).toEqual(['test-3']);
 	});
 	it('werden bei Gleichstand geteilt', () => {
 		const zwilling = { ...biggi, steamid: 'zwilling' };
-		expect(pokal('erfolge', [...DEMO, zwilling])?.gewinner).toHaveLength(2);
+		expect(pokal('erfolge', [...TESTRUNDE, zwilling])?.gewinner).toHaveLength(2);
 	});
 	it('gibt es nicht allein, nicht für alle gleichzeitig und nicht für null', () => {
-		expect(vergebePokale([schorsch], {}, 2026)).toEqual([]);
-		expect(vergebePokale([schorsch, { ...schorsch, steamid: 'x' }], {}, 2026)).toEqual([]);
-		expect(vergebePokale([leer, { ...leer, steamid: 'y' }], {}, 2026)).toEqual([]);
+		expect(vergebePokale([schorsch], {}, 2026, TEXTE.de)).toEqual([]);
+		expect(vergebePokale([schorsch, { ...schorsch, steamid: 'x' }], {}, 2026, TEXTE.de)).toEqual(
+			[]
+		);
+		expect(vergebePokale([leer, { ...leer, steamid: 'y' }], {}, 2026, TEXTE.de)).toEqual([]);
 	});
-	it('haben lesbare Begründungen ohne NaN', () => {
-		const alle = vergebePokale([...DEMO, leer], {}, 2026);
+	it.each(['de', 'en'] as const)('haben lesbare Begründungen ohne NaN (%s)', (sprache) => {
+		const alle = vergebePokale([...TESTRUNDE, leer], {}, 2026, TEXTE[sprache]);
 		expect(alle).toHaveLength(REGELN.length);
 		for (const g of alle.flatMap((p) => p.gewinner))
 			expect(g.begruendung).not.toMatch(/NaN|undefined|null|Infinity/);
@@ -55,8 +58,8 @@ describe('Pokale', () => {
 		expect(spielezahl({ ...biggi, spiele: [...schorsch.spiele, ...demos] })).toBe(4);
 	});
 	it('kennen vorher alle Spiele, die sie nennen', () => {
-		const namen = Object.fromEntries(genannteSpiele(DEMO, 2026).map((id) => [id, 'Name']));
-		for (const g of vergebePokale(DEMO, namen, 2026).flatMap((p) => p.gewinner))
+		const namen = Object.fromEntries(genannteSpiele(TESTRUNDE, 2026).map((id) => [id, 'Name']));
+		for (const g of vergebePokale(TESTRUNDE, namen, 2026, TEXTE.de).flatMap((p) => p.gewinner))
 			expect(g.begruendung).not.toContain('Spiel Nr.');
 	});
 });
@@ -65,10 +68,10 @@ describe('Vergleich', () => {
 	it('Ähnlichkeit: mit sich selbst 1, ohne Daten 0', () => {
 		expect(aehnlichkeit(biggi, biggi)).toBeCloseTo(1);
 		expect(aehnlichkeit(biggi, leer)).toBe(0);
-		expect(paare([...DEMO, leer])).toHaveLength(3);
+		expect(paare([...TESTRUNDE, leer])).toHaveLength(3);
 	});
 	it('findet gemeinsame Monate', () => {
-		const spiele = gemeinsameSpiele(DEMO);
+		const spiele = gemeinsameSpiele(TESTRUNDE);
 		expect(spiele.find((s) => s.appid === 548430)?.monate).toEqual([3]);
 		expect(spiele.find((s) => s.appid === 413150)?.monate).toEqual([]);
 		expect(spiele.find((s) => s.appid === 440)).toBeUndefined();
@@ -94,30 +97,6 @@ describe('Umwandeln', () => {
 		expect(r.spiele.map((s) => s.sekunden)).toEqual([7_777, 100]);
 		expect(r.spiele[1].erschienen).toBe(2008);
 		expect(r.anteilLinux).toBeCloseTo(0.075);
-	});
-});
-
-describe('Eingabe', () => {
-	const id = '76561197960287930';
-	it.each([
-		[id, 'steamid', id],
-		['https://s.team/y26/abcdefg?l=german', 'kurzcode', 'abcdefg'],
-		['s.team/y26/abc-defg', 'kurzcode', 'abc-defg'],
-		[`https://store.steampowered.com/replay/${id}/2026`, 'steamid', id],
-		[`https://steamcommunity.com/profiles/${id}/`, 'steamid', id],
-		['https://steamcommunity.com/id/gabelogannewell', 'profilname', 'gabelogannewell'],
-		['gabelogannewell', 'profilname', 'gabelogannewell']
-	])('erkennt %s', (text, art, wert) => {
-		expect(leseVerweis(text)).toEqual({ art, wert });
-	});
-	it.each([
-		'',
-		'https://example.org/id/wer',
-		'https://s.team.example.org/y26/abcdefg',
-		'https://steamcommunity.com/id/..%2Fboese',
-		'http://localhost:3000/replay/76561197960287930'
-	])('lehnt %s ab', (text) => {
-		expect(leseVerweis(text)).toBeNull();
 	});
 });
 
