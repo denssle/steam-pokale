@@ -5,6 +5,12 @@ export function formate(gebiet: string, einheit: { unterEiner: string; min: stri
 	const anteil = new Intl.NumberFormat(gebiet, { style: 'percent', maximumFractionDigits: 0 });
 	const liste = new Intl.ListFormat(gebiet, { type: 'conjunction' });
 	const monat = new Intl.DateTimeFormat(gebiet, { month: 'long', timeZone: 'UTC' });
+	const tag = new Intl.DateTimeFormat(gebiet, {
+		day: 'numeric',
+		month: 'numeric',
+		year: '2-digit',
+		timeZone: 'UTC'
+	});
 	const zahl = (n: number) => zahl0.format(n);
 
 	return {
@@ -21,6 +27,8 @@ export function formate(gebiet: string, einheit: { unterEiner: string; min: stri
 		anzahl: (n: number, eins: string, viele: string) => `${zahl(n)} ${n === 1 ? eins : viele}`,
 		/** „Anna“, „Anna und Ben“, „Anna, Ben und Cem“ */
 		aufzaehlung: (namen: string[]) => liste.format(namen),
+		/** „2026-12-16“ → „16.12.26“ */
+		tag: (iso: string) => tag.format(new Date(iso)),
 		/** 0 = Januar */
 		monat: (m: number) => monat.format(Date.UTC(2026, m, 1))
 	};

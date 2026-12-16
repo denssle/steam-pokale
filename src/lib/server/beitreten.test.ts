@@ -14,7 +14,11 @@ let glas: Map<string, string>;
 let cookies: Cookies;
 const ruf = async (wie: unknown, adresse: string): Promise<string> => {
 	try {
-		await (wie as (e: unknown) => unknown)({ url: new URL(adresse), cookies });
+		await (wie as (e: unknown) => unknown)({
+			url: new URL(adresse),
+			cookies,
+			request: new Request(adresse)
+		});
 	} catch (r) {
 		return (r as { location: string }).location;
 	}

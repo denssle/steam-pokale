@@ -83,6 +83,13 @@ export const en: Texte = {
 				]
 			},
 			{
+				titel: 'What we count',
+				href: '/chronik',
+				absaetze: [
+					'We keep a tally: how often per day the home page and rounds are opened, and how often someone signs in or joins a round. We only store the day and the numbers, not who it was. You can see all of it in the [club chronicle], and opt out there too.'
+				]
+			},
+			{
 				titel: 'Your rights',
 				href: 'https://github.com/denssle/steam-pokale',
 				absaetze: [
@@ -92,6 +99,25 @@ export const en: Texte = {
 				]
 			}
 		]
+	},
+
+	chronik: {
+		titel: 'Club chronicle',
+		vorspann: 'What’s been going on around here. Just a tally, no names.',
+		tag: 'Day',
+		spalten: {
+			start: 'Home page',
+			runden: 'Rounds',
+			anmeldungen: 'Logins',
+			beitritte: 'Joins'
+		},
+		seit: (tag) => `Since ${tag}`,
+		leer: 'Nothing has happened yet. Give it time.',
+		erklaerung:
+			'We count how often something happens each day and don’t remember who it was. Loading a page twice therefore counts twice. You can opt out, and a cookie will remember that for a year.',
+		ausgenommen: 'You’re not being counted in this browser.',
+		ohneMich: 'Don’t count me',
+		wiederMit: 'Count me again'
 	},
 
 	start: {

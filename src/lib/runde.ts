@@ -23,12 +23,16 @@ export const FARBEN = [
 export const leseRunde = (suche: URLSearchParams): string[] =>
 	[...new Set(suche.getAll('p'))].filter((id) => STEAMID.test(id)).slice(0, HOECHSTENS);
 
+/** Ist da noch Platz für jemanden, der noch nicht dabei ist? */
+export const trittBei = (runde: string[], wer: string): boolean =>
+	!runde.includes(wer) && runde.length < HOECHSTENS;
+
 /**
  * Die Adresse einer Runde, auf Wunsch mit jemandem mehr. `neu` sagt der Seite, dass gerade jemand
  * beigetreten ist; in einer vollen Runde bleibt alles, wie es war.
  */
 export function rundenAdresse(runde: string[], dazu?: string): string {
-	const passt = dazu !== undefined && !runde.includes(dazu) && runde.length < HOECHSTENS;
+	const passt = dazu !== undefined && trittBei(runde, dazu);
 	const alle = passt ? [...runde, dazu] : runde;
 	return `/runde?${alle.map((id) => `p=${id}`).join('&')}${passt ? '&neu' : ''}`;
 }

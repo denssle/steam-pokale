@@ -78,6 +78,13 @@ export const de = {
 				]
 			},
 			{
+				titel: 'Was wir zählen',
+				href: '/chronik',
+				absaetze: [
+					'Wir führen eine Strichliste: wie oft am Tag die Startseite und Runden geöffnet werden, sich jemand anmeldet oder einer Runde beitritt. Gespeichert werden nur der Tag und die Zahlen, nicht wer es war. Alles davon steht offen in der [Vereinschronik], dort kannst du dich auch rausnehmen.'
+				]
+			},
+			{
 				titel: 'Deine Rechte',
 				href: 'https://github.com/denssle/steam-pokale',
 				absaetze: [
@@ -87,6 +94,25 @@ export const de = {
 				]
 			}
 		]
+	},
+
+	chronik: {
+		titel: 'Vereinschronik',
+		vorspann: 'Was hier so los ist. Nur Strichliste, keine Namen.',
+		tag: 'Tag',
+		spalten: {
+			start: 'Startseite',
+			runden: 'Runden',
+			anmeldungen: 'Logins',
+			beitritte: 'Beitritte'
+		},
+		seit: (tag: string) => `Seit ${tag}`,
+		leer: 'Noch ist nichts passiert. Das wird schon.',
+		erklaerung:
+			'Wir zählen, wie oft am Tag etwas passiert, und merken uns nicht, wer es war. Wer eine Seite zweimal lädt, zählt deshalb doppelt. Du kannst dich rausnehmen, das merkt sich dann ein Cookie ein Jahr lang.',
+		ausgenommen: 'Du wirst in diesem Browser nicht mitgezählt.',
+		ohneMich: 'Mich nicht mitzählen',
+		wiederMit: 'Mich wieder mitzählen'
 	},
 
 	start: {

@@ -49,6 +49,9 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   `tools/vorschaubild.html` (braucht Firefox).
 - `/beitreten?p=…`: hängt die angemeldete Person an eine Runde an, notfalls mit Umweg über den Login.
   Gespeichert wird nichts, die neue Runde steht nur im neuen Link.
+- `/chronik`: Strichliste je Tag (`src/lib/server/chronik.ts`), auf dem Server in
+  `~/.local/share/steam-pokale/chronik.json`, also außerhalb des Programmordners. Lokal mit
+  `npm run dev` nur im Arbeitsspeicher.
 - `/datenschutz`: Wer an Cookies, Logs, Zwischenspeichern oder Abrufen etwas ändert, passt auch diesen
   Text an (`datenschutz` in `src/lib/texte/`).
 - `src/lib/testrunde.ts`: erfundene Runde, nur für die Tests.

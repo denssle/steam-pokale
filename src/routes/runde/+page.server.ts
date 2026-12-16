@@ -9,11 +9,12 @@ import {
 } from '#lib/pokale.js';
 import { FARBEN, HOECHSTENS, JAHR, leseRunde } from '#lib/runde.js';
 import { holeRueckblick, holeSpielnamen, loginMoeglich } from '#lib/server/steam.js';
+import { zaehle } from '#lib/server/chronik.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
 import { TEXTE } from '#lib/texte/index.js';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ url, locals, cookies }) => {
+export const load: PageServerLoad = async ({ url, locals, cookies, request }) => {
 	const t = TEXTE[locals.sprache];
 	const nenne = (name: string, steamid: string) => name || t.spieler(steamid.slice(-4));
 	const ids = leseRunde(url.searchParams);
@@ -23,6 +24,7 @@ export const load: PageServerLoad = async ({ url, locals, cookies }) => {
 
 	const ich = leseSitzung(cookies);
 	const dabei = ich !== null && ids.includes(ich);
+	zaehle('runden', { request, cookies });
 
 	const runde = ergebnisse.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []));
 	const gemeinsam = gemeinsameSpiele(runde).slice(0, 12);
