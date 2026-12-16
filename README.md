@@ -30,7 +30,12 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 
 - `src/lib/pokale.ts`: Pokal-Regeln, Ähnlichkeit, gemeinsame Spiele. Neuer Pokal = neuer Eintrag in `REGELN`.
 - `src/lib/server/eingabe.ts`: erkennt eingefügte Links. Abruf-Adressen baut immer der Server selbst.
-- `src/lib/server/steam.ts`: Abrufe und Zwischenspeicher (eine Stunde, nur im Arbeitsspeicher).
+- `src/lib/server/steam.ts`: was wir Steam fragen. Rückblicke gelten eine Stunde, „privat“ in der
+  Freundesliste zehn Minuten, sonst 20 Sekunden. Alles nur im Arbeitsspeicher.
+- `src/lib/server/abruf.ts`: jeder Abruf bei Steam geht hier durch. Je Minute 400 insgesamt, 100 je
+  Adresse, 250 je angemeldetem Konto. Die Adresse ist der letzte Eintrag in `X-Forwarded-For`
+  (`src/hooks.server.ts`).
+- `src/lib/runde.ts`: das Jahr (`JAHR`) und die Größe der Runde.
 - `src/lib/server/umwandeln.ts`: Rohdaten → `Rueckblick`.
 - `src/lib/server/demo.ts`: erfundene Demo-Runde.
 

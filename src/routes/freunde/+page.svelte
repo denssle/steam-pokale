@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
-	import { anzahl, dauer } from '#lib/format.js';
+	import { anzahl, dauer, zahl } from '#lib/format.js';
 	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
 	import type { PageProps } from './$types';
 
@@ -80,15 +80,20 @@
 		<aside>
 			{#if data.zu}
 				<p>
-					{anzahl(data.zu, 'Freund hält', 'Freunde halten')} den Rückblick noch unter Verschluss oder
-					haben keinen.
+					{data.zu === 1
+						? 'Ein Freund hält den Rückblick noch unter Verschluss oder hat keinen.'
+						: `${zahl(data.zu)} Freunde halten den Rückblick noch unter Verschluss oder haben keinen.`}
+					Frische Freigaben tauchen hier nach spätestens zehn Minuten auf.
 				</p>
 				<button type="button" onclick={kopiere}>
 					{kopiert ? 'Kopiert' : 'Aufruf für den Gruppenchat kopieren'}
 				</button>
 			{/if}
 			{#if data.fehler}
-				<p>{data.fehler} ließen sich gerade nicht prüfen. Lade die Seite in einer Minute neu.</p>
+				<p>
+					{anzahl(data.fehler, 'Rückblick ließ', 'Rückblicke ließen')} sich gerade nicht prüfen. Lade
+					die Seite in einer Minute neu.
+				</p>
 			{/if}
 			{#if data.ungeprueft}
 				<p>

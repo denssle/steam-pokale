@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { meldung } from '#lib/server/abruf.js';
 import { pruefeAnmeldung } from '#lib/server/openid.js';
 import { beendeAnmeldung, starteSitzung } from '#lib/server/sitzung.js';
 
@@ -12,7 +13,7 @@ export const GET = async ({ url, cookies }) => {
 				`${url.origin}/login/zurueck?status=${status}`
 			);
 		} catch (fehler) {
-			console.error('Anmeldung:', fehler);
+			console.error('Anmeldung:', meldung(fehler));
 		}
 	}
 	if (!steamid) redirect(303, '/?anmeldung=fehlgeschlagen');

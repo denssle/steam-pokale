@@ -1,3 +1,5 @@
+/** Um dieses Jahr geht es. Fürs nächste nur hier ändern. */
+export const JAHR = 2026;
 export const HOECHSTENS = 12;
 
 /** Wimpelfarben, alle dunkel genug für weiße Schrift. */

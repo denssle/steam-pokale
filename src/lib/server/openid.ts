@@ -1,3 +1,5 @@
+import { frage } from './abruf.js';
+
 // Anmeldung über Steam (OpenID 2.0). Steam bestätigt dabei nur die SteamID,
 // Zugriff auf das Konto bekommen wir nicht.
 const ANBIETER = 'https://steamcommunity.com/openid/login';
@@ -44,13 +46,11 @@ export async function pruefeAnmeldung(
 ): Promise<string | null> {
 	const steamid = behaupteteSteamid(antwort, rueckkehr);
 	if (!steamid) return null;
-	const frage = new URLSearchParams([...antwort].filter(([name]) => name.startsWith('openid.')));
-	frage.set('openid.mode', 'check_authentication');
-	const bestaetigung = await fetch(ANBIETER, {
-		method: 'POST',
-		body: frage,
-		signal: AbortSignal.timeout(15_000)
-	});
+	const rueckfrage = new URLSearchParams(
+		[...antwort].filter(([name]) => name.startsWith('openid.'))
+	);
+	rueckfrage.set('openid.mode', 'check_authentication');
+	const bestaetigung = await frage(ANBIETER, { method: 'POST', body: rueckfrage });
 	if (!bestaetigung.ok) throw new Error(`Steam-Anmeldung: HTTP ${bestaetigung.status}`);
 	return /^is_valid:true$/m.test(await bestaetigung.text()) ? steamid : null;
 }

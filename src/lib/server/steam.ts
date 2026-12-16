@@ -1,62 +1,28 @@
 import { STEAM_API_KEY } from '$app/env/private';
+import { JAHR } from '#lib/runde.js';
 import type { Rueckblick, Spielnamen } from '#lib/typen.js';
-import { Bremse } from './bremse.js';
+import { frage, meldung } from './abruf.js';
 import { leseVerweis, STEAMID } from './eingabe.js';
+import { Speicher } from './speicher.js';
 import { wandleUm, type SteamStats } from './umwandeln.js';
-
-export const JAHR = 2026;
 
 const API = 'https://api.steampowered.com';
 /** Steams Antwortcode für „nicht freigegeben“ (EResult AccessDenied) */
 const KEIN_ZUGRIFF = '15';
-const STUNDE = 3_600_000;
+const MINUTE = 60_000;
+const STUNDE = 60 * MINUTE;
 
 export type Ergebnis =
 	| { status: 'ok'; rueckblick: Rueckblick }
 	| { status: 'privat'; steamid: string; name: string }
 	| { status: 'fehler'; steamid: string; name: string };
 
-/** Kleiner Zwischenspeicher im Arbeitsspeicher; gleichzeitige Anfragen teilen sich einen Abruf. */
-class Speicher<T> {
-	#eintraege = new Map<string, { bis: number; wert: Promise<T> }>();
-
-	hole(schluessel: string, lade: () => Promise<T>, dauer: (wert: T) => number): Promise<T> {
-		const da = this.#eintraege.get(schluessel);
-		if (da && da.bis > Date.now()) return da.wert;
-
-		const wert = lade();
-		const eintrag = { bis: Infinity, wert };
-		this.#eintraege.delete(schluessel);
-		this.#eintraege.set(schluessel, eintrag);
-		if (this.#eintraege.size > 500)
-			this.#eintraege.delete(this.#eintraege.keys().next().value as string);
-		const vergiss = () => {
-			if (this.#eintraege.get(schluessel) === eintrag) this.#eintraege.delete(schluessel);
-		};
-		wert.then(
-			(w) => {
-				const ms = dauer(w);
-				eintrag.bis = Date.now() + ms;
-				// Wirklich vergessen, nicht nur für ungültig erklären.
-				setTimeout(() => vergiss(), ms).unref();
-			},
-			() => vergiss()
-		);
-		return wert;
-	}
-}
-
-const rueckblicke = new Speicher<Ergebnis>();
+/** null: nicht freigegeben */
+const rueckblicke = new Speicher<Rueckblick | null>();
+const profilnamen = new Speicher<string | null>();
 const verweise = new Speicher<string | null>();
-const spielnamen = new Map<number, string>();
-
-const bremse = new Bremse(400, 60_000);
-
-/** Jeder Abruf bei Steam geht hier durch, damit niemand über uns Steam überrennt. */
-async function frage(url: string): Promise<Response> {
-	if (!bremse.frei()) throw new Error('Zu viele Abrufe bei Steam, kurze Pause');
-	return fetch(url, { signal: AbortSignal.timeout(15_000) });
-}
+/** Ohne Namen (null) fragen wir erst nach einer Stunde wieder. */
+const spielnamen = new Map<number, { name: string | null; bis: number }>();
 
 async function profil(pfad: string): Promise<{ steamid: string; name: string } | null> {
 	const antwort = await frage(`https://steamcommunity.com/${pfad}?xml=1`);
@@ -86,41 +52,61 @@ export async function findeSteamid(text: string): Promise<string | null> {
 			const steamid = new URL(antwort.url).pathname.split('/')[2] ?? '';
 			return STEAMID.test(steamid) ? steamid : null;
 		},
-		(wert) => (wert ? STUNDE : 60_000)
+		(wert) => (wert ? STUNDE : MINUTE)
 	);
+}
+
+/** Der Name zur SteamID; ein Ersatz, wenn Steam gerade keinen verrät. Den merken wir uns nicht. */
+async function holeName(steamid: string): Promise<string> {
+	const ersatz = `Spieler ${steamid.slice(-4)}`;
+	try {
+		const name = await profilnamen.hole(
+			steamid,
+			async () => (await profil(`profiles/${steamid}`))?.name ?? null,
+			(wert) => (wert ? STUNDE : MINUTE)
+		);
+		return name ?? ersatz;
+	} catch {
+		return ersatz;
+	}
 }
 
 /**
  * Bewusst OHNE API-Key: Mit Key antwortet Steam aus Sicht seines Besitzers und gibt auch
  * Rückblicke heraus, die nur für dessen Freunde gedacht sind. Hier soll nur Öffentliches landen.
+ *
+ * Mit `bekannterName` (Freundesliste) darf ein „privat“ zehn Minuten alt sein. Ohne gilt es nur
+ * kurz: Wer gerade selbst freigibt, will nicht warten.
  */
 export async function holeRueckblick(steamid: string, bekannterName?: string): Promise<Ergebnis> {
-	try {
-		return await rueckblicke.hole(
-			steamid,
-			async () => {
-				const [antwort, wer] = await Promise.all([
-					frage(
-						`${API}/ISaleFeatureService/GetUserYearInReview/v1/?steamid=${steamid}&year=${JAHR}`
-					),
-					// Ohne Namen geht es zur Not auch.
-					bekannterName ? { name: bekannterName } : profil(`profiles/${steamid}`).catch(() => null)
-				]);
-				const name = wer?.name ?? `Spieler ${steamid.slice(-4)}`;
-				if (antwort.headers.get('x-eresult') === KEIN_ZUGRIFF)
-					return { status: 'privat', steamid, name };
-				if (!antwort.ok) throw new Error(`Rückblick: HTTP ${antwort.status}`);
-				const { response } = (await antwort.json()) as { response?: { stats?: SteamStats } };
-				if (!response?.stats?.playtime_stats) throw new Error('Rückblick ohne Inhalt');
-				return { status: 'ok', rueckblick: wandleUm(steamid, name, response.stats) };
-			},
-			// „Privat“ nur kurz merken: Wer gerade freigibt, will nicht eine Stunde warten.
-			(e) => (e.status === 'ok' ? STUNDE : 20_000)
-		);
-	} catch (fehler) {
-		console.error(`Rückblick ${steamid}:`, fehler);
-		return { status: 'fehler', steamid, name: bekannterName ?? `Spieler ${steamid.slice(-4)}` };
-	}
+	const abruf = rueckblicke.hole(
+		steamid,
+		async () => {
+			const antwort = await frage(
+				`${API}/ISaleFeatureService/GetUserYearInReview/v1/?steamid=${steamid}&year=${JAHR}`
+			);
+			if (antwort.headers.get('x-eresult') === KEIN_ZUGRIFF) return null;
+			if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
+			const { response } = (await antwort.json()) as { response?: { stats?: SteamStats } };
+			if (!response?.stats?.playtime_stats) throw new Error('ohne Inhalt');
+			return wandleUm(steamid, '', response.stats);
+		},
+		(wert) => (wert ? STUNDE : 10 * MINUTE),
+		(wert) => (wert ? STUNDE : bekannterName ? 10 * MINUTE : 20_000)
+	);
+	const [ergebnis, name] = await Promise.all([
+		abruf.then(
+			(rueckblick) => ({ rueckblick }),
+			(fehler: unknown) => {
+				console.error('Rückblick:', meldung(fehler));
+				return null;
+			}
+		),
+		bekannterName ?? holeName(steamid)
+	]);
+	if (!ergebnis) return { status: 'fehler', steamid, name };
+	if (!ergebnis.rueckblick) return { status: 'privat', steamid, name };
+	return { status: 'ok', rueckblick: { ...ergebnis.rueckblick, name } };
 }
 
 export const loginMoeglich = () => STEAM_API_KEY !== '';
@@ -163,15 +149,14 @@ export async function holeFreunde(steamid: string): Promise<Freunde> {
 			}))
 		};
 	} catch (fehler) {
-		// Nur die Meldung: Die Adresse mit dem Key darf nicht ins Log.
-		console.error('Freundesliste:', fehler instanceof Error ? fehler.message : 'unbekannt');
+		console.error('Freundesliste:', meldung(fehler));
 		return { status: 'fehler' };
 	}
 }
 
 /** Namen zu appids; was Steam nicht verrät, fehlt einfach. */
 export async function holeSpielnamen(appids: number[]): Promise<Spielnamen> {
-	const fehlend = [...new Set(appids)].filter((id) => !spielnamen.has(id));
+	const fehlend = [...new Set(appids)].filter((id) => (spielnamen.get(id)?.bis ?? 0) <= Date.now());
 	const bloecke = Array.from({ length: Math.ceil(fehlend.length / 100) }, (_, i) =>
 		fehlend.slice(i * 100, (i + 1) * 100)
 	);
@@ -186,17 +171,25 @@ export async function holeSpielnamen(appids: number[]): Promise<Spielnamen> {
 				const antwort = await frage(
 					`${API}/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(anfrage))}`
 				);
+				if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);
 				const { response } = (await antwort.json()) as {
 					response?: { store_items?: { appid?: number; name?: string }[] };
 				};
-				for (const s of response?.store_items ?? [])
-					if (s.appid && s.name) spielnamen.set(s.appid, s.name);
+				if (!response?.store_items) throw new Error('ohne Inhalt');
+				const namen = new Map(response.store_items.map((s) => [s.appid, s.name]));
+				for (const appid of block) {
+					const name = namen.get(appid) || null;
+					spielnamen.set(appid, { name, bis: name ? Infinity : Date.now() + STUNDE });
+				}
 			} catch (fehler) {
-				console.error('Spielnamen:', fehler);
+				console.error('Spielnamen:', meldung(fehler));
 			}
 		})
 	);
 	return Object.fromEntries(
-		appids.flatMap((id) => (spielnamen.has(id) ? [[id, spielnamen.get(id)!]] : []))
+		appids.flatMap((id) => {
+			const name = spielnamen.get(id)?.name;
+			return name ? [[id, name]] : [];
+		})
 	);
 }

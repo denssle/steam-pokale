@@ -1,18 +1,19 @@
-/** Erlaubt höchstens `anzahl` Durchgänge je Zeitfenster. */
+/** Zählt Abrufe je Schlüssel in einem festen Zeitfenster. */
 export class Bremse {
 	#beginn = -Infinity;
-	#gezaehlt = 0;
+	#gezaehlt = new Map<string, number>();
 
-	constructor(
-		private readonly anzahl: number,
-		private readonly fenster: number
-	) {}
+	constructor(private readonly fenster: number) {}
 
-	frei(jetzt = Date.now()): boolean {
+	/** Erlaubt höchstens `grenze` Durchgänge je Fenster und Schlüssel. */
+	frei(schluessel: string, grenze: number, jetzt = Date.now()): boolean {
 		if (jetzt - this.#beginn >= this.fenster) {
 			this.#beginn = jetzt;
-			this.#gezaehlt = 0;
+			this.#gezaehlt.clear();
 		}
-		return ++this.#gezaehlt <= this.anzahl;
+		const bisher = this.#gezaehlt.get(schluessel) ?? 0;
+		if (bisher >= grenze) return false;
+		this.#gezaehlt.set(schluessel, bisher + 1);
+		return true;
 	}
 }

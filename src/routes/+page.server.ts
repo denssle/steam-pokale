@@ -1,12 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { HOECHSTENS } from '#lib/runde.js';
-import { leseSitzung } from '#lib/server/sitzung.js';
-import { findeSteamid, loginMoeglich } from '#lib/server/steam.js';
+import { findeSteamid } from '#lib/server/steam.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = ({ url, cookies }) => ({
-	login: loginMoeglich(),
-	angemeldet: leseSitzung(cookies) !== null,
+export const load: PageServerLoad = ({ url }) => ({
 	fehlgeschlagen: url.searchParams.get('anmeldung') === 'fehlgeschlagen'
 });
 

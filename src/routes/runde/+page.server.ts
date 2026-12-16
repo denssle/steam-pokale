@@ -1,9 +1,16 @@
 import { redirect } from '@sveltejs/kit';
-import { gemeinsameSpiele, lieblingsspiel, paare, vergebePokale } from '#lib/pokale.js';
-import { FARBEN, HOECHSTENS } from '#lib/runde.js';
+import {
+	gemeinsameSpiele,
+	genannteSpiele,
+	lieblingsspiel,
+	paare,
+	spielezahl,
+	vergebePokale
+} from '#lib/pokale.js';
+import { FARBEN, HOECHSTENS, JAHR } from '#lib/runde.js';
 import { DEMO } from '#lib/server/demo.js';
 import { STEAMID } from '#lib/server/eingabe.js';
-import { holeRueckblick, holeSpielnamen, JAHR, type Ergebnis } from '#lib/server/steam.js';
+import { holeRueckblick, holeSpielnamen, type Ergebnis } from '#lib/server/steam.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ url }) => {
@@ -20,7 +27,7 @@ export const load: PageServerLoad = async ({ url }) => {
 	const runde = ergebnisse.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []));
 	const gemeinsam = gemeinsameSpiele(runde).slice(0, 12);
 	const namen = await holeSpielnamen([
-		...runde.flatMap((r) => r.spiele.map((s) => s.appid)),
+		...genannteSpiele(runde, JAHR),
 		...gemeinsam.map((g) => g.appid)
 	]);
 	const alle = paare(runde);
@@ -37,7 +44,7 @@ export const load: PageServerLoad = async ({ url }) => {
 					name: r.name,
 					farbe: FARBEN[i],
 					sekunden: r.sekunden,
-					spiele: r.spiele.length,
+					spiele: spielezahl(r),
 					serie: r.serie,
 					erfolge: r.erfolge,
 					liebling: liebling ? (namen[liebling.appid] ?? null) : null

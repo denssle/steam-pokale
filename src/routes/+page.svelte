@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import Pokal from '#lib/Pokal.svelte';
+	import { HOECHSTENS, JAHR } from '#lib/runde.js';
 	import type { PageProps } from './$types';
 
 	let { form, data }: PageProps = $props();
@@ -12,15 +13,15 @@
 	<title>Steam-Pokale</title>
 	<meta
 		name="description"
-		content="Vergleicht eure Steam-Rückblicke 2026 und verleiht Pokale, um die niemand gebeten hat."
+		content="Vergleicht eure Steam-Rückblicke {JAHR} und verleiht Pokale, um die niemand gebeten hat."
 	/>
 </svelte:head>
 
 <header class="band">
 	<h1>Wer hat am würdevollsten seine Zeit verzockt?</h1>
 	<p class="vorspann">
-		Steam zeigt jedem seinen Rückblick 2026. Hier kommen sie nebeneinander, und dann gibt es Pokale,
-		um die niemand gebeten hat.
+		Steam zeigt jedem seinen Rückblick {JAHR}. Hier kommen sie nebeneinander, und dann gibt es
+		Pokale, um die niemand gebeten hat.
 	</p>
 	{#if data.fehlgeschlagen}
 		<p class="patzer" role="alert">
@@ -56,13 +57,15 @@
 		}}
 	>
 		<h2><label for="wer">Wer ist dabei?</label></h2>
-		<p id="hilfe">Ein Replay-Link, Profil-Link oder Profilname pro Zeile, bis zu 12 Leute.</p>
+		<p id="hilfe">
+			Ein Replay-Link, Profil-Link oder Profilname pro Zeile, bis zu {HOECHSTENS} Leute.
+		</p>
 		<textarea
 			id="wer"
 			name="wer"
 			rows="5"
 			aria-describedby="hilfe"
-			placeholder="https://s.team/y26/…"
+			placeholder="https://s.team/y{JAHR % 100}/…"
 			autocapitalize="off"
 			spellcheck="false">{form?.eingabe ?? ''}</textarea
 		>

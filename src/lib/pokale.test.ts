@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { aehnlichkeit, gemeinsameSpiele, paare, REGELN, vergebePokale } from './pokale.js';
+import {
+	aehnlichkeit,
+	gemeinsameSpiele,
+	genannteSpiele,
+	paare,
+	REGELN,
+	spielezahl,
+	vergebePokale
+} from './pokale.js';
 import { Bremse } from './server/bremse.js';
 import { leseVerweis } from './server/eingabe.js';
 import { DEMO } from './server/demo.js';
@@ -28,6 +36,28 @@ describe('Pokale', () => {
 		expect(alle).toHaveLength(REGELN.length);
 		for (const g of alle.flatMap((p) => p.gewinner))
 			expect(g.begruendung).not.toMatch(/NaN|undefined|null|Infinity/);
+	});
+	it('nennt bei wenig Spielzeit keine „0 Arbeitswochen“', () => {
+		const text = (stunden: number) =>
+			pokal('vollzeit', [{ ...leer, steamid: 'x', sekunden: stunden * 3600 }, leer])?.gewinner[0]
+				.begruendung;
+		expect(text(15)).toContain('Nicht mal eine halbe Arbeitswoche');
+		expect(text(40)).toContain('Das ist eine Arbeitswoche');
+		expect(text(80)).toContain('Das sind 2 Arbeitswochen');
+	});
+	it('gibt es nicht für gerundet null Prozent', () => {
+		const mit = (anteilLinux: number) => [{ ...leer, steamid: 'x', anteilLinux }, leer];
+		expect(pokal('linux', mit(0.003))).toBeUndefined();
+		expect(pokal('linux', mit(0.01))).toBeDefined();
+	});
+	it('zählen Demos nicht als Spiele', () => {
+		const demos = biggi.spiele.map((s) => ({ ...s, demo: true }));
+		expect(spielezahl({ ...biggi, spiele: [...schorsch.spiele, ...demos] })).toBe(4);
+	});
+	it('kennen vorher alle Spiele, die sie nennen', () => {
+		const namen = Object.fromEntries(genannteSpiele(DEMO, 2026).map((id) => [id, 'Name']));
+		for (const g of vergebePokale(DEMO, namen, 2026).flatMap((p) => p.gewinner))
+			expect(g.begruendung).not.toContain('Spiel Nr.');
 	});
 });
 
@@ -93,8 +123,9 @@ describe('Eingabe', () => {
 
 describe('Bremse', () => {
 	it('lässt nur so viel durch wie erlaubt und öffnet nach dem Fenster wieder', () => {
-		const bremse = new Bremse(2, 1000);
-		expect([bremse.frei(0), bremse.frei(1), bremse.frei(2)]).toEqual([true, true, false]);
-		expect(bremse.frei(1000)).toBe(true);
+		const bremse = new Bremse(1000);
+		expect([0, 1, 2].map((t) => bremse.frei('a', 2, t))).toEqual([true, true, false]);
+		expect(bremse.frei('b', 2, 3)).toBe(true);
+		expect(bremse.frei('a', 2, 1000)).toBe(true);
 	});
 });

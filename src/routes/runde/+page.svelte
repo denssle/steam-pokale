@@ -2,6 +2,7 @@
 	import Pokal from '#lib/Pokal.svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
 	import { aufzaehlung, dauer, prozent, zahl } from '#lib/format.js';
+	import { JAHR } from '#lib/runde.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -205,7 +206,7 @@
 					id="wer"
 					name="wer"
 					required
-					placeholder="https://s.team/y26/…"
+					placeholder="https://s.team/y{JAHR % 100}/…"
 					autocapitalize="off"
 				/>
 				<button>Dazuholen</button>

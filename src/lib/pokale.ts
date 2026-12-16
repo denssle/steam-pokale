@@ -26,8 +26,22 @@ const spielname = (appid: number, namen: Spielnamen) => namen[appid] ?? `Spiel N
 export const lieblingsspiel = (r: Rueckblick): Spiel | undefined =>
 	r.spiele.reduce<Spiel | undefined>((a, b) => (!a || b.sekunden > a.sekunden ? b : a), undefined);
 
+/** So viele Spiele waren es wirklich, Demos und Playtests zählen nicht. */
+export const spielezahl = (r: Rueckblick) => r.spiele.filter((s) => !s.demo).length;
+/** Darunter steht gerundet „0 %“ in der Begründung, das ist keinen Pokal wert. */
+const abEinemProzent = (anteil: number) => (anteil >= 0.01 ? anteil : 0);
+
+function arbeitswochen(sekunden: number): string {
+	const wochen = Math.round(sekunden / 3600 / 40);
+	if (wochen === 0) return 'Nicht mal eine halbe Arbeitswoche, und das reicht hier schon.';
+	if (wochen === 1) return 'Das ist eine Arbeitswoche, unbezahlt.';
+	return `Das sind ${zahl(wochen)} Arbeitswochen, unbezahlt.`;
+}
+
 const alteSpiele = (r: Rueckblick, jahr: number) =>
 	r.spiele.filter((s) => s.erschienen !== null && jahr - s.erschienen >= ALT_AB_JAHREN);
+const liebstesAltes = (r: Rueckblick, jahr: number): Spiel | undefined =>
+	lieblingsspiel({ ...r, spiele: alteSpiele(r, jahr) });
 const einmalige = (r: Rueckblick) => r.spiele.filter((s) => !s.demo && s.sitzungen === 1);
 const neue = (r: Rueckblick) => r.spiele.filter((s) => !s.demo && s.neu);
 
@@ -37,8 +51,7 @@ export const REGELN: PokalRegel[] = [
 		titel: 'Vollzeitstelle',
 		wofuer: 'Meiste Spielzeit',
 		wert: (r) => r.sekunden,
-		begruendung: (r) =>
-			`${dauer(r.sekunden)} gespielt. Das sind ${anzahl(Math.round(r.sekunden / 3600 / 40), 'Arbeitswoche', 'Arbeitswochen')}, unbezahlt.`
+		begruendung: (r) => `${dauer(r.sekunden)} gespielt. ${arbeitswochen(r.sekunden)}`
 	},
 	{
 		id: 'monogam',
@@ -62,8 +75,8 @@ export const REGELN: PokalRegel[] = [
 		id: 'buffet',
 		titel: 'Buffetfräse',
 		wofuer: 'Meiste verschiedene Spiele',
-		wert: (r) => r.spiele.length,
-		begruendung: (r) => `${anzahl(r.spiele.length, 'Spiel', 'Spiele')} auf dem Teller gehabt.`
+		wert: spielezahl,
+		begruendung: (r) => `${anzahl(spielezahl(r), 'Spiel', 'Spiele')} auf dem Teller gehabt.`
 	},
 	{
 		id: 'serie',
@@ -93,7 +106,7 @@ export const REGELN: PokalRegel[] = [
 		wert: (r, jahr) => summe(alteSpiele(r, jahr).map((s) => s.sekunden)),
 		begruendung: (r, namen, jahr) => {
 			const alt = alteSpiele(r, jahr);
-			const liebstes = alt.reduce((a, b) => (b.sekunden > a.sekunden ? b : a));
+			const liebstes = liebstesAltes(r, jahr)!;
 			return `${dauer(summe(alt.map((s) => s.sekunden)))} in Antiquitäten, allen voran ${spielname(liebstes.appid, namen)} (${liebstes.erschienen}).`;
 		}
 	},
@@ -132,14 +145,14 @@ export const REGELN: PokalRegel[] = [
 		id: 'linux',
 		titel: 'Pinguin am Bande',
 		wofuer: 'Größter Anteil unter Linux, auf Deck oder Steam Machine',
-		wert: (r) => r.anteilLinux,
+		wert: (r) => abEinemProzent(r.anteilLinux),
 		begruendung: (r) => `${prozent(r.anteilLinux)} der Spielzeit ohne Windows.`
 	},
 	{
 		id: 'sofa',
 		titel: 'Sofaplatz',
 		wofuer: 'Größter Anteil mit Controller',
-		wert: (r) => r.anteilController,
+		wert: (r) => abEinemProzent(r.anteilController),
 		begruendung: (r) => `${prozent(r.anteilController)} der Spielzeit mit Controller in der Hand.`
 	},
 	{
@@ -150,6 +163,12 @@ export const REGELN: PokalRegel[] = [
 		begruendung: (r) => `${anzahl(r.beitraege, 'Wortmeldung', 'Wortmeldungen')} auf Steam.`
 	}
 ];
+
+/** Spiele, deren Namen in Tabelle oder Begründungen auftauchen können. */
+export const genannteSpiele = (runde: Rueckblick[], jahr: number): number[] =>
+	runde.flatMap((r) =>
+		[lieblingsspiel(r), liebstesAltes(r, jahr)].flatMap((s) => (s ? [s.appid] : []))
+	);
 
 /** Verteilt die Pokale. Allein kann man nichts gewinnen, dafür braucht es eine Runde. */
 export function vergebePokale(runde: Rueckblick[], namen: Spielnamen, jahr: number): Pokal[] {
