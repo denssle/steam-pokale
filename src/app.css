@@ -1,0 +1,104 @@
+:root {
+	color-scheme: light;
+	--wand: #123d2c;
+	--wand-hell: #1c5540;
+	--holz: #7a4424;
+	--holz-dunkel: #552c15;
+	--messing: #e6b53a;
+	--messing-dunkel: #b07f16;
+	--papier: #f4f8f3;
+	--tinte: #10241b;
+	--leise: #4a6156;
+	--linie: #cbd8ce;
+	--rot: #b92d24;
+	--titel: 'Alfa Slab One', 'Rockwell', 'Roboto Slab', serif;
+}
+* {
+	box-sizing: border-box;
+	min-width: 0;
+}
+body {
+	margin: 0;
+	background: var(--wand);
+	color: var(--papier);
+	font:
+		17px/1.55 'Archivo Variable',
+		system-ui,
+		sans-serif;
+	overflow-x: clip;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--titel);
+	font-weight: 400;
+	line-height: 1.1;
+	margin: 0;
+	text-wrap: balance;
+}
+h1 {
+	font-size: clamp(2.1rem, 6vw, 3.3rem);
+}
+h2 {
+	font-size: clamp(1.5rem, 4vw, 2.1rem);
+}
+p {
+	margin: 0;
+}
+a {
+	color: inherit;
+	text-underline-offset: 3px;
+}
+:focus-visible {
+	outline: 3px solid var(--messing);
+	outline-offset: 3px;
+}
+.band {
+	padding: clamp(28px, 5vw, 60px) max(5vw, 16px);
+}
+.band > * {
+	max-width: 1120px;
+	margin-inline: auto;
+}
+.papier {
+	background: var(--papier);
+	color: var(--tinte);
+}
+.papier :focus-visible {
+	outline-color: var(--rot);
+}
+textarea,
+input {
+	width: 100%;
+	font: inherit;
+	font-size: 16px;
+	color: var(--tinte);
+	background: #fff;
+	border: 2px solid var(--leise);
+	border-radius: 4px;
+	padding: 11px 13px;
+}
+button,
+.knopf {
+	display: inline-flex;
+	align-items: center;
+	min-height: 46px;
+	font: inherit;
+	font-weight: 700;
+	color: var(--tinte);
+	background: var(--messing);
+	border: 0;
+	border-bottom: 4px solid var(--messing-dunkel);
+	border-radius: 4px;
+	padding: 8px 20px;
+	cursor: pointer;
+	text-decoration: none;
+}
+button:hover,
+.knopf:hover {
+	background: #f2c654;
+}
+button:disabled {
+	opacity: 0.65;
+	cursor: progress;
+}
