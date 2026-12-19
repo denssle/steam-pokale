@@ -1,5 +1,5 @@
 import { redirect } from '@sveltejs/kit';
-import { JAHR } from '#lib/runde.js';
+import { leseJahr } from '#lib/runde.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
 import { holeFreunde, holeRueckblick, type Ergebnis } from '#lib/server/steam.js';
 import { TEXTE } from '#lib/texte/index.js';
@@ -8,11 +8,12 @@ import type { PageServerLoad } from './$types';
 /** Mehr prüfen wir nicht auf einmal, sonst ist die Bremse für alle anderen zu. */
 const HOECHSTENS_PRUEFEN = 200;
 
-export const load: PageServerLoad = async ({ cookies, locals }) => {
+export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 	const ich = leseSitzung(cookies);
 	if (!ich) redirect(303, '/');
+	const jahr = leseJahr(url.searchParams);
 
-	const [meins, freunde] = await Promise.all([holeRueckblick(ich, JAHR), holeFreunde(ich)]);
+	const [meins, freunde] = await Promise.all([holeRueckblick(ich, jahr), holeFreunde(ich)]);
 	const zeige = ({ steamid, name, bild }: Ergebnis) => ({
 		steamid,
 		name: name || TEXTE[locals.sprache].spieler(steamid.slice(-4)),
@@ -20,6 +21,7 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	});
 	if (freunde.status !== 'ok')
 		return {
+			jahr,
 			ich,
 			meins: meins.status,
 			liste: freunde.status,
@@ -34,11 +36,12 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	for (let i = 0; i < zuPruefen.length; i += 10)
 		ergebnisse.push(
 			...(await Promise.all(
-				zuPruefen.slice(i, i + 10).map((f) => holeRueckblick(f.steamid, JAHR, f))
+				zuPruefen.slice(i, i + 10).map((f) => holeRueckblick(f.steamid, jahr, f))
 			))
 		);
 
 	return {
+		jahr,
 		ich,
 		meins: meins.status,
 		liste: 'ok' as const,

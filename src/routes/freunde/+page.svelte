@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
 	import Wimpel from '#lib/Wimpel.svelte';
 	import Name from '#lib/Name.svelte';
 	import Satz from '#lib/Satz.svelte';
-	import { FARBEN, HOECHSTENS, JAHR } from '#lib/runde.js';
+	import Jahreswahl from '#lib/Jahreswahl.svelte';
+	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
 	import { HOECHSTLAENGE, spitznamen } from '#lib/spitznamen.svelte.js';
 	import { teilbar, TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
@@ -11,7 +11,8 @@
 	let { data }: PageProps = $props();
 	const t = $derived(TEXTE[data.sprache]);
 	const PLAETZE = HOECHSTENS - 1;
-	let gewaehlt = $state(untrack(() => data.offen.slice(0, PLAETZE).map((f) => f.steamid)));
+	// Bei jedem Jahreswechsel frisch vorbelegt, dazwischen entscheidet das Ankreuzen.
+	let gewaehlt = $derived(data.offen.slice(0, PLAETZE).map((f) => f.steamid));
 	/** Wofür der Aufruf gerade kopiert wurde: 'alle' oder eine SteamID */
 	let kopiert = $state<string | null>(null);
 	/** Wessen Spitzname gerade bearbeitet wird */
@@ -29,6 +30,7 @@
 
 <header class="band">
 	<h1>{t.freunde.titel}</h1>
+	<Jahreswahl jahr={data.jahr} adresse={(j) => `/freunde?j=${j}`} label={t.runde.jahre} />
 	<form method="POST" action="/abmelden"><button class="still">{t.abmelden}</button></form>
 </header>
 
@@ -105,7 +107,7 @@
 				{#if zuViele}<p class="meldung" role="alert">
 						{t.freunde.zuViele(gewaehlt.length - PLAETZE)}
 					</p>{/if}
-				<input type="hidden" name="j" value={JAHR} />
+				<input type="hidden" name="j" value={data.jahr} />
 				<button disabled={zuViele || !gewaehlt.length}>{t.verleihen}</button>
 			</form>
 		{:else}

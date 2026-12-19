@@ -7,15 +7,7 @@ import {
 	spielezahl,
 	vergebePokale
 } from '#lib/pokale.js';
-import {
-	FARBEN,
-	HOECHSTENS,
-	JAHRE,
-	leseJahr,
-	leseRunde,
-	rundenAdresse,
-	rundenSuche
-} from '#lib/runde.js';
+import { FARBEN, HOECHSTENS, leseJahr, leseRunde, rundenSuche } from '#lib/runde.js';
 import { holeRueckblick, holeSpielnamen, loginMoeglich } from '#lib/server/steam.js';
 import { zaehle } from '#lib/server/chronik.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
@@ -46,7 +38,7 @@ export const load: PageServerLoad = async ({ url, locals, cookies, request }) =>
 
 	return {
 		jahr,
-		jahre: JAHRE.map((j) => ({ jahr: j, href: rundenAdresse(ids, j) })).reverse(),
+		ids,
 		/** Nur wer gerade selbst beigetreten ist, sieht den Hinweis. */
 		neuDabei: dabei && url.searchParams.has('neu'),
 		voll: !dabei && ids.length >= HOECHSTENS,

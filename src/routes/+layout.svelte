@@ -37,7 +37,9 @@
 	<nav class="band" aria-label={t.anmeldung}>
 		<a href="/">{t.seite}</a>
 		{#if data.angemeldet}
-			<a class="knopf" href="/freunde">{t.zuDenFreunden}</a>
+			<a class="knopf" href={page.url.searchParams.has('j') ? `/freunde?j=${jahr}` : '/freunde'}>
+				{t.zuDenFreunden}
+			</a>
 		{:else}
 			<a class="knopf" href="/login" data-sveltekit-reload>{t.anmelden}</a>
 		{/if}
