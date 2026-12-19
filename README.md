@@ -59,6 +59,17 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 ## Offen
 
 - Test mit mindestens zwei echten Rückblicken
+- **Alle Jahre:** Rückblicke gibt es seit 2022, die Abfrage nimmt das Jahr schon als Parameter. Dafür
+  muss `JAHR` aus `src/lib/runde.ts` in die Adresse wandern (z. B. `&j=2025`), in den Schlüssel des
+  Zwischenspeichers und in die Pokale mit Jahresbezug. Dazu eine Jahresauswahl auf der Runde.
+- **Offene Einladung:** ein fester Link, über den man beitritt und den alle aktuell sehen, statt bei
+  jedem Beitritt einen neuen Link zu erzeugen. Braucht Speicher auf dem Server (eine JSON-Datei wie
+  bei der Chronik genügt, keine Datenbank): zufällige Kennung → SteamIDs. Vorher klären: wann
+  Einladungen verfallen, wer jemanden entfernen darf, und den Datenschutztext anpassen.
+- **Rückblick-Link statt Anmeldung:** beim Mitmachen den Link zum eigenen Rückblick oder Profil
+  einfügen, wir lesen die SteamID heraus. Nur geprüfte SteamIDs übernehmen, nie fremde Adressen
+  abrufen. Profil-Kurznamen (`/id/…`) bräuchten `ResolveVanityURL` mit API-Key, das ist erlaubt,
+  die Rückblicke selbst weiterhin ohne Key.
 
 ## Deploy
 
