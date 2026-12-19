@@ -1,7 +1,8 @@
 # Steam-Pokale (Arbeitstitel)
 
-Legt Steam-Rückblicke (Steam Replay 2026) nebeneinander und verleiht Pokale. SvelteKit mit
-adapter-node, ohne Datenbank: Die Runde steckt in der URL (`/runde?p=<steamid>&p=<steamid>`).
+Legt Steam-Rückblicke (Steam Replay, ab 2022) nebeneinander und verleiht Pokale. SvelteKit mit
+adapter-node, ohne Datenbank: Die Runde steckt in der URL (`/runde?p=<steamid>&p=<steamid>&j=<jahr>`). Ohne `j` gilt
+das neueste Jahr.
 
 ```sh
 npm install
@@ -39,7 +40,7 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 - `src/lib/server/abruf.ts`: jeder Abruf bei Steam geht hier durch. Je Minute 400 insgesamt, 100 je
   Adresse, 250 je angemeldetem Konto. Die Adresse ist der letzte Eintrag in `X-Forwarded-For`
   (`src/hooks.server.ts`).
-- `src/lib/runde.ts`: das Jahr (`JAHR`) und die Größe der Runde.
+- `src/lib/runde.ts`: das neueste Jahr (`JAHR`, jedes Jahr hochzählen) und die Größe der Runde.
 - `src/lib/server/umwandeln.ts`: Rohdaten → `Rueckblick`.
 - `src/lib/server/bilder.ts`: Profilbilder, durchgereicht über `/bild/<kennung>`. Der Browser der Besucher
   holt nichts direkt bei Steam, die CSP erlaubt es auch nicht.
@@ -47,7 +48,7 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   eigenen nur dem angemeldeten Konto selbst (`GetNicknameList`), an die kommen wir nicht heran.
 - `static/vorschau-*.png`: Bilder für die Link-Vorschau, gebaut mit `node tools/vorschaubild.mjs` aus
   `tools/vorschaubild.html` (braucht Firefox).
-- `/beitreten?p=…`: hängt die angemeldete Person an eine Runde an, notfalls mit Umweg über den Login.
+- `/beitreten?p=…&j=…`: hängt die angemeldete Person an eine Runde an, notfalls mit Umweg über den Login.
   Gespeichert wird nichts, die neue Runde steht nur im neuen Link.
 - `/chronik`: Strichliste je Tag (`src/lib/server/chronik.ts`), auf dem Server in
   `~/.local/share/steam-pokale/chronik.json`, also außerhalb des Programmordners. Lokal mit
@@ -59,9 +60,6 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 ## Offen
 
 - Test mit mindestens zwei echten Rückblicken
-- **Alle Jahre:** Rückblicke gibt es seit 2022, die Abfrage nimmt das Jahr schon als Parameter. Dafür
-  muss `JAHR` aus `src/lib/runde.ts` in die Adresse wandern (z. B. `&j=2025`), in den Schlüssel des
-  Zwischenspeichers und in die Pokale mit Jahresbezug. Dazu eine Jahresauswahl auf der Runde.
 - **Offene Einladung:** ein fester Link, über den man beitritt und den alle aktuell sehen, statt bei
   jedem Beitritt einen neuen Link zu erzeugen. Braucht Speicher auf dem Server (eine JSON-Datei wie
   bei der Chronik genügt, keine Datenbank): zufällige Kennung → SteamIDs. Vorher klären: wann

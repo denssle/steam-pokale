@@ -44,11 +44,22 @@ afterEach(() => {
 });
 
 describe('Rückblicke', () => {
+	it('fragen nach dem gewünschten Jahr und merken sich jedes für sich', async () => {
+		const { holeRueckblick } = await lade();
+		await holeRueckblick(ICH, 2024);
+		await holeRueckblick(ICH, 2026);
+		await holeRueckblick(ICH, 2024);
+		expect(
+			abgerufen
+				.filter((u) => u.includes('GetUserYearInReview'))
+				.map((u) => /year=(\d+)/.exec(u)?.[1])
+		).toEqual(['2024', '2026']);
+	});
 	it('werden NIE mit dem API-Key abgerufen', async () => {
 		const { holeRueckblick, holeFreunde } = await lade();
 		await holeFreunde(ICH);
-		await holeRueckblick(ICH);
-		await holeRueckblick('76561197960287931', { name: 'Freund', bild: null });
+		await holeRueckblick(ICH, 2026);
+		await holeRueckblick('76561197960287931', 2026, { name: 'Freund', bild: null });
 		expect(zahlRueckblicke()).toBe(2);
 		for (const url of abgerufen.filter((u) => u.includes('GetUserYearInReview'))) {
 			expect(url).not.toContain('GEHEIM');
@@ -59,30 +70,30 @@ describe('Rückblicke', () => {
 	});
 	it('gelten eine Stunde', async () => {
 		const { holeRueckblick } = await lade();
-		await Promise.all([holeRueckblick(ICH), holeRueckblick(ICH)]);
+		await Promise.all([holeRueckblick(ICH, 2026), holeRueckblick(ICH, 2026)]);
 		vi.advanceTimersByTime(59 * 60_000);
-		await holeRueckblick(ICH);
+		await holeRueckblick(ICH, 2026);
 		expect(zahlRueckblicke()).toBe(1);
 		vi.advanceTimersByTime(60_000);
-		await holeRueckblick(ICH);
+		await holeRueckblick(ICH, 2026);
 		expect(zahlRueckblicke()).toBe(2);
 	});
 	it('„privat“ gilt für Freunde zehn Minuten, sonst nur kurz', async () => {
 		rueckblick = privat;
 		const { holeRueckblick } = await lade();
-		expect((await holeRueckblick(ICH, { name: 'Freund', bild: null })).status).toBe('privat');
+		expect((await holeRueckblick(ICH, 2026, { name: 'Freund', bild: null })).status).toBe('privat');
 		vi.advanceTimersByTime(30_000);
-		await holeRueckblick(ICH, { name: 'Freund', bild: null });
+		await holeRueckblick(ICH, 2026, { name: 'Freund', bild: null });
 		expect(zahlRueckblicke()).toBe(1);
 		rueckblick = offen;
-		expect((await holeRueckblick(ICH)).status).toBe('ok');
+		expect((await holeRueckblick(ICH, 2026)).status).toBe('ok');
 	});
 	it('merken sich keinen Ersatznamen', async () => {
 		profil = () => new Response('', { status: 429 });
 		const { holeRueckblick } = await lade();
-		expect(await holeRueckblick(ICH)).toMatchObject({ rueckblick: { name: '' } });
+		expect(await holeRueckblick(ICH, 2026)).toMatchObject({ rueckblick: { name: '' } });
 		profil = () => new Response(profilXml);
-		expect(await holeRueckblick(ICH)).toMatchObject({
+		expect(await holeRueckblick(ICH, 2026)).toMatchObject({
 			rueckblick: { name: 'Gabe' },
 			bild: 'c5d56249ee5d28a07db4ac9f7f60af961fab5426'
 		});
@@ -91,7 +102,7 @@ describe('Rückblicke', () => {
 	it('schreiben bei Fehlern keine SteamID ins Log', async () => {
 		rueckblick = () => new Response('', { status: 500 });
 		const { holeRueckblick } = await lade();
-		expect((await holeRueckblick(ICH)).status).toBe('fehler');
+		expect((await holeRueckblick(ICH, 2026)).status).toBe('fehler');
 		expect(console.error).toHaveBeenCalled();
 		expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(ICH);
 	});

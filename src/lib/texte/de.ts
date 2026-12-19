@@ -183,6 +183,7 @@ export const de = {
 		privat:
 			' hält den Rückblick unter Verschluss. Unten auf [Steam Replay] auf „Öffentlich“ stellen, kurz warten, neu laden.',
 		fehler: ': Steam hat gerade keinen Rückblick geliefert. Lade die Seite gleich noch mal.',
+		jahre: 'Jahr',
 		mitmachen: 'Mitmachen',
 		mitmachenHinweis:
 			'Dafür meldest du dich kurz bei Steam an. Dein Rückblick muss auf „Öffentlich“ stehen.',

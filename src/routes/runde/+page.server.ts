@@ -7,7 +7,15 @@ import {
 	spielezahl,
 	vergebePokale
 } from '#lib/pokale.js';
-import { FARBEN, HOECHSTENS, JAHR, leseRunde } from '#lib/runde.js';
+import {
+	FARBEN,
+	HOECHSTENS,
+	JAHRE,
+	leseJahr,
+	leseRunde,
+	rundenAdresse,
+	rundenSuche
+} from '#lib/runde.js';
 import { holeRueckblick, holeSpielnamen, loginMoeglich } from '#lib/server/steam.js';
 import { zaehle } from '#lib/server/chronik.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
@@ -19,8 +27,9 @@ export const load: PageServerLoad = async ({ url, locals, cookies, request }) =>
 	const nenne = (name: string, steamid: string) => name || t.spieler(steamid.slice(-4));
 	const ids = leseRunde(url.searchParams);
 	if (!ids.length) redirect(303, '/');
+	const jahr = leseJahr(url.searchParams);
 
-	const ergebnisse = await Promise.all(ids.map((id) => holeRueckblick(id)));
+	const ergebnisse = await Promise.all(ids.map((id) => holeRueckblick(id, jahr)));
 
 	const ich = leseSitzung(cookies);
 	const dabei = ich !== null && ids.includes(ich);
@@ -29,20 +38,21 @@ export const load: PageServerLoad = async ({ url, locals, cookies, request }) =>
 	const runde = ergebnisse.flatMap((e) => (e.status === 'ok' ? [e.rueckblick] : []));
 	const gemeinsam = gemeinsameSpiele(runde).slice(0, 12);
 	const namen = await holeSpielnamen(
-		[...genannteSpiele(runde, JAHR), ...gemeinsam.map((g) => g.appid)],
+		[...genannteSpiele(runde, jahr), ...gemeinsam.map((g) => g.appid)],
 		locals.sprache
 	);
 	const bilder = new Map(ergebnisse.map((e) => [e.steamid, e.bild]));
 	const alle = paare(runde);
 
 	return {
-		jahr: JAHR,
+		jahr,
+		jahre: JAHRE.map((j) => ({ jahr: j, href: rundenAdresse(ids, j) })).reverse(),
 		/** Nur wer gerade selbst beigetreten ist, sieht den Hinweis. */
 		neuDabei: dabei && url.searchParams.has('neu'),
 		voll: !dabei && ids.length >= HOECHSTENS,
 		beitreten:
 			!dabei && ids.length < HOECHSTENS && loginMoeglich()
-				? `/beitreten?${ids.map((id) => `p=${id}`).join('&')}`
+				? `/beitreten?${rundenSuche(ids, jahr)}`
 				: null,
 		leute: runde
 			.map((r, i) => {
@@ -71,7 +81,7 @@ export const load: PageServerLoad = async ({ url, locals, cookies, request }) =>
 				? []
 				: [{ status: e.status, steamid: e.steamid, name: nenne(e.name, e.steamid) }]
 		),
-		pokale: vergebePokale(runde, namen, JAHR, t),
+		pokale: vergebePokale(runde, namen, jahr, t),
 		seelenverwandt: alle[0] ?? null,
 		kulturschock: alle.length > 1 ? alle[alle.length - 1] : null,
 		gemeinsam: gemeinsam.map((g) => ({ ...g, name: namen[g.appid] ?? t.spiel(g.appid) }))

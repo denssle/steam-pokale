@@ -186,6 +186,7 @@ export const en: Texte = {
 		privat:
 			' is keeping their Replay locked away. Set it to “Public” at the bottom of [Steam Replay], wait a moment, reload.',
 		fehler: ': Steam didn’t hand over a Replay just now. Reload the page in a moment.',
+		jahre: 'Year',
 		mitmachen: 'Join in',
 		mitmachenHinweis:
 			'You’ll sign in with Steam for this. Your Replay needs to be set to “Public”.',

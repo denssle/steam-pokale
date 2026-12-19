@@ -1,4 +1,5 @@
 import { redirect } from '@sveltejs/kit';
+import { JAHR } from '#lib/runde.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
 import { holeFreunde, holeRueckblick, type Ergebnis } from '#lib/server/steam.js';
 import { TEXTE } from '#lib/texte/index.js';
@@ -11,7 +12,7 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	const ich = leseSitzung(cookies);
 	if (!ich) redirect(303, '/');
 
-	const [meins, freunde] = await Promise.all([holeRueckblick(ich), holeFreunde(ich)]);
+	const [meins, freunde] = await Promise.all([holeRueckblick(ich, JAHR), holeFreunde(ich)]);
 	const zeige = ({ steamid, name, bild }: Ergebnis) => ({
 		steamid,
 		name: name || TEXTE[locals.sprache].spieler(steamid.slice(-4)),
@@ -32,7 +33,9 @@ export const load: PageServerLoad = async ({ cookies, locals }) => {
 	const ergebnisse: Ergebnis[] = [];
 	for (let i = 0; i < zuPruefen.length; i += 10)
 		ergebnisse.push(
-			...(await Promise.all(zuPruefen.slice(i, i + 10).map((f) => holeRueckblick(f.steamid, f))))
+			...(await Promise.all(
+				zuPruefen.slice(i, i + 10).map((f) => holeRueckblick(f.steamid, JAHR, f))
+			))
 		);
 
 	return {

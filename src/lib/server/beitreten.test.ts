@@ -58,7 +58,7 @@ describe('Beitreten', () => {
 	it('geht angemeldet sofort', async () => {
 		starteSitzung(cookies, ICH);
 		expect(await ruf(beitreten, `${O}/beitreten?p=${ANNA}&p=${BEN}`)).toBe(
-			`/runde?p=${ANNA}&p=${BEN}&p=${ICH}&neu`
+			`/runde?p=${ANNA}&p=${BEN}&p=${ICH}&j=2026&neu`
 		);
 	});
 	it('führt über Steam zurück in dieselbe Runde', async () => {
@@ -66,7 +66,22 @@ describe('Beitreten', () => {
 		expect(new URL(hin).hostname).toBe('steamcommunity.com');
 		// Steam erfährt nicht, um welche Runde es geht.
 		expect(hin).not.toContain(ANNA);
-		expect(await ruf(zurueck, vonSteam(hin))).toBe(`/runde?p=${ANNA}&p=${BEN}&p=${ICH}&neu`);
+		expect(await ruf(zurueck, vonSteam(hin))).toBe(`/runde?p=${ANNA}&p=${BEN}&p=${ICH}&j=2026&neu`);
+	});
+	it('behält das Jahr, auch über den Umweg zu Steam', async () => {
+		const hin = await ruf(beitreten, `${O}/beitreten?p=${ANNA}&j=2023`);
+		expect(await ruf(zurueck, vonSteam(hin))).toBe(`/runde?p=${ANNA}&p=${ICH}&j=2023&neu`);
+		starteSitzung(cookies, ICH);
+		expect(await ruf(beitreten, `${O}/beitreten?p=${ANNA}&j=2023`)).toBe(
+			`/runde?p=${ANNA}&p=${ICH}&j=2023&neu`
+		);
+	});
+	it('nimmt ohne oder mit unsinnigem Jahr das neueste', async () => {
+		starteSitzung(cookies, ICH);
+		for (const j of ['', '&j=2019', '&j=abc'])
+			expect(await ruf(beitreten, `${O}/beitreten?p=${ANNA}${j}`)).toBe(
+				`/runde?p=${ANNA}&p=${ICH}&j=2026&neu`
+			);
 	});
 	it('führt ohne Runde zu den Freunden', async () => {
 		const { GET: login } = await import('../../routes/login/+server.js');
@@ -75,18 +90,18 @@ describe('Beitreten', () => {
 	it('trägt niemanden doppelt ein', async () => {
 		starteSitzung(cookies, ICH);
 		expect(await ruf(beitreten, `${O}/beitreten?p=${ICH}&p=${ANNA}`)).toBe(
-			`/runde?p=${ICH}&p=${ANNA}`
+			`/runde?p=${ICH}&p=${ANNA}&j=2026`
 		);
 	});
 	it('wirft aus einer vollen Runde niemanden raus', async () => {
 		starteSitzung(cookies, ICH);
 		const voll = Array.from({ length: 12 }, (_, i) => `p=${id(i + 1)}`).join('&');
-		expect(await ruf(beitreten, `${O}/beitreten?${voll}`)).toBe(`/runde?${voll}`);
+		expect(await ruf(beitreten, `${O}/beitreten?${voll}`)).toBe(`/runde?${voll}&j=2026`);
 	});
 	it('lässt Unsinn in der Adresse weg', async () => {
 		starteSitzung(cookies, ICH);
 		expect(await ruf(beitreten, `${O}/beitreten?p=//boese.example&p=${ANNA}`)).toBe(
-			`/runde?p=${ANNA}&p=${ICH}&neu`
+			`/runde?p=${ANNA}&p=${ICH}&j=2026&neu`
 		);
 	});
 });

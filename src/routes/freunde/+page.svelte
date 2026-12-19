@@ -3,7 +3,7 @@
 	import Wimpel from '#lib/Wimpel.svelte';
 	import Name from '#lib/Name.svelte';
 	import Satz from '#lib/Satz.svelte';
-	import { FARBEN, HOECHSTENS } from '#lib/runde.js';
+	import { FARBEN, HOECHSTENS, JAHR } from '#lib/runde.js';
 	import { HOECHSTLAENGE, spitznamen } from '#lib/spitznamen.svelte.js';
 	import { teilbar, TEXTE } from '#lib/texte/index.js';
 	import type { PageProps } from './$types';
@@ -105,6 +105,7 @@
 				{#if zuViele}<p class="meldung" role="alert">
 						{t.freunde.zuViele(gewaehlt.length - PLAETZE)}
 					</p>{/if}
+				<input type="hidden" name="j" value={JAHR} />
 				<button disabled={zuViele || !gewaehlt.length}>{t.verleihen}</button>
 			</form>
 		{:else}

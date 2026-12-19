@@ -1,12 +1,12 @@
 import { redirect } from '@sveltejs/kit';
-import { rundenAdresse, trittBei } from '#lib/runde.js';
+import { JAHR, rundenAdresse, trittBei } from '#lib/runde.js';
 import { zaehle } from '#lib/server/chronik.js';
 import { meldung } from '#lib/server/abruf.js';
 import { pruefeAnmeldung } from '#lib/server/openid.js';
 import { beendeAnmeldung, starteSitzung } from '#lib/server/sitzung.js';
 
 export const GET = async ({ url, cookies, request }) => {
-	const { status, runde } = beendeAnmeldung(cookies);
+	const { status, runde, jahr } = beendeAnmeldung(cookies);
 	let steamid: string | null = null;
 	if (status && url.searchParams.get('status') === status) {
 		try {
@@ -22,5 +22,5 @@ export const GET = async ({ url, cookies, request }) => {
 	starteSitzung(cookies, steamid);
 	zaehle('anmeldungen', { request, cookies });
 	if (runde.length && trittBei(runde, steamid)) zaehle('beitritte', { request, cookies });
-	redirect(303, runde.length ? rundenAdresse(runde, steamid) : '/freunde');
+	redirect(303, runde.length ? rundenAdresse(runde, jahr ?? JAHR, steamid) : '/freunde');
 };

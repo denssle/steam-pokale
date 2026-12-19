@@ -31,6 +31,11 @@
 
 <header class="band">
 	<h1>{t.runde.titel(data.jahr)}</h1>
+	<nav class="jahre" aria-label={t.runde.jahre}>
+		{#each data.jahre as j (j.jahr)}
+			<a href={j.href} aria-current={j.jahr === data.jahr ? 'page' : undefined}>{j.jahr}</a>
+		{/each}
+	</nav>
 	<p class="unter">
 		{#if data.leute.length}
 			{t.runde.angetreten(data.leute.map(nenne))}
@@ -236,6 +241,27 @@
 </main>
 
 <style>
+	.jahre {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 8px;
+		/* Die Zahlen bündig unter der Überschrift, die Klickfläche ragt nach links. */
+		margin: 6px 0 14px -10px;
+	}
+	.jahre a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
+		padding: 0 10px;
+		color: inherit;
+		font-weight: 700;
+		font-variant-numeric: tabular-nums;
+	}
+	.jahre a[aria-current='page'] {
+		color: var(--messing);
+		text-decoration: none;
+		box-shadow: inset 0 -3px var(--messing);
+	}
 	.knoepfe {
 		display: flex;
 		flex-wrap: wrap;

@@ -1,5 +1,4 @@
 import { STEAM_API_KEY } from '$app/env/private';
-import { JAHR } from '#lib/runde.js';
 import type { Sprache } from '#lib/texte/index.js';
 import type { Rueckblick, Spielnamen } from '#lib/typen.js';
 import { frage, meldung } from './abruf.js';
@@ -61,12 +60,16 @@ async function holeProfil(steamid: string): Promise<Profil> {
  * Mit `bekannt` (Freundesliste) darf ein „privat“ zehn Minuten alt sein. Ohne gilt es nur
  * kurz: Wer gerade selbst freigibt, will nicht warten.
  */
-export async function holeRueckblick(steamid: string, bekannt?: Profil): Promise<Ergebnis> {
+export async function holeRueckblick(
+	steamid: string,
+	jahr: number,
+	bekannt?: Profil
+): Promise<Ergebnis> {
 	const abruf = rueckblicke.hole(
-		steamid,
+		`${jahr}:${steamid}`,
 		async () => {
 			const antwort = await frage(
-				`${API}/ISaleFeatureService/GetUserYearInReview/v1/?steamid=${steamid}&year=${JAHR}`
+				`${API}/ISaleFeatureService/GetUserYearInReview/v1/?steamid=${steamid}&year=${jahr}`
 			);
 			if (antwort.headers.get('x-eresult') === KEIN_ZUGRIFF) return null;
 			if (!antwort.ok) throw new Error(`HTTP ${antwort.status}`);

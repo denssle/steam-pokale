@@ -3,7 +3,7 @@
 	import '@fontsource-variable/archivo';
 	import '../app.css';
 	import Satz from '#lib/Satz.svelte';
-	import { JAHR } from '#lib/runde.js';
+	import { leseJahr } from '#lib/runde.js';
 	import { onMount } from 'svelte';
 	import { spitznamen } from '#lib/spitznamen.svelte.js';
 	import { page } from '$app/state';
@@ -15,15 +15,16 @@
 	// Start- und Freundesseite haben ihre eigenen Knöpfe, überall sonst steht er oben.
 	const eigenerKnopf = $derived(!page.error && ['/', '/freunde'].includes(page.url.pathname));
 	const v = $derived(TEXTE[data.vorschau]);
-	const vorschauTitel = $derived(page.url.pathname === '/runde' ? v.runde.titel(JAHR) : v.seite);
+	const jahr = $derived(leseJahr(page.url.searchParams));
+	const vorschauTitel = $derived(page.url.pathname === '/runde' ? v.runde.titel(jahr) : v.seite);
 </script>
 
 <svelte:head>
-	<meta name="description" content={v.start.beschreibung(JAHR)} />
+	<meta name="description" content={v.start.beschreibung(jahr)} />
 	<meta property="og:type" content="website" />
 	<meta property="og:site_name" content={v.seite} />
 	<meta property="og:title" content={vorschauTitel} />
-	<meta property="og:description" content={v.start.beschreibung(JAHR)} />
+	<meta property="og:description" content={v.start.beschreibung(jahr)} />
 	<meta property="og:image" content="{page.url.origin}/vorschau-{data.vorschau}.png" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />

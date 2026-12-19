@@ -1,5 +1,7 @@
-/** Um dieses Jahr geht es. Fürs nächste nur hier ändern. */
+/** Das neueste Jahr, Vorgabe für Links ohne `j`. Fürs nächste nur hier ändern. */
 export const JAHR = 2026;
+/** Rückblicke gibt es seit 2022, für frühere Jahre lehnt Steam ab. */
+export const JAHRE = Array.from({ length: JAHR - 2021 }, (_, i) => 2022 + i);
 export const HOECHSTENS = 12;
 export const STEAMID = /^7656119\d{10}$/;
 
@@ -23,6 +25,16 @@ export const FARBEN = [
 export const leseRunde = (suche: URLSearchParams): string[] =>
 	[...new Set(suche.getAll('p'))].filter((id) => STEAMID.test(id)).slice(0, HOECHSTENS);
 
+/** Das Jahr aus `?j=…`, sonst das neueste. */
+export function leseJahr(suche: { get(name: string): string | null }): number {
+	const jahr = Number(suche.get('j'));
+	return JAHRE.includes(jahr) ? jahr : JAHR;
+}
+
+/** `p=…&p=…&j=…`: Das Jahr steht immer drin, damit alte Links nächstes Jahr nicht umspringen. */
+export const rundenSuche = (runde: string[], jahr: number): string =>
+	[...runde.map((id) => `p=${id}`), `j=${jahr}`].join('&');
+
 /** Ist da noch Platz für jemanden, der noch nicht dabei ist? */
 export const trittBei = (runde: string[], wer: string): boolean =>
 	!runde.includes(wer) && runde.length < HOECHSTENS;
@@ -31,8 +43,8 @@ export const trittBei = (runde: string[], wer: string): boolean =>
  * Die Adresse einer Runde, auf Wunsch mit jemandem mehr. `neu` sagt der Seite, dass gerade jemand
  * beigetreten ist; in einer vollen Runde bleibt alles, wie es war.
  */
-export function rundenAdresse(runde: string[], dazu?: string): string {
+export function rundenAdresse(runde: string[], jahr: number, dazu?: string): string {
 	const passt = dazu !== undefined && trittBei(runde, dazu);
 	const alle = passt ? [...runde, dazu] : runde;
-	return `/runde?${alle.map((id) => `p=${id}`).join('&')}${passt ? '&neu' : ''}`;
+	return `/runde?${rundenSuche(alle, jahr)}${passt ? '&neu' : ''}`;
 }
