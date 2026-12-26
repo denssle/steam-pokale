@@ -28,6 +28,7 @@ export const load: PageServerLoad = async ({ params, url, locals, cookies, reque
 		...(await werteAus(einladung.leute, jahr, locals.sprache)),
 		kennung: params.kennung,
 		eigenesJahr: einladung.jahr,
+		einladungsname: einladung.name ?? null,
 		dabei,
 		ersteller: ich !== null && ich === einladung.ersteller,
 		ich,
@@ -46,6 +47,14 @@ export const actions: Actions = {
 			schickeZuSteam(url.origin, cookies, { einladung: params.kennung });
 		}
 		if (einladungen.tritt(params.kennung, ich) === 'neu') zaehle('beitritte', { request, cookies });
+		redirect(303, `/einladung/${params.kennung}`);
+	},
+	benennen: async ({ params, cookies, request }) => {
+		hole(params.kennung);
+		const ich = leseSitzung(cookies);
+		if (!ich) return fail(401);
+		if (!einladungen.benenne(params.kennung, (await request.formData()).get('name'), ich))
+			return fail(403);
 		redirect(303, `/einladung/${params.kennung}`);
 	},
 	rausnehmen: async ({ params, cookies, request }) => {

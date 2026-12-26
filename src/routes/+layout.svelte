@@ -16,7 +16,13 @@
 	const eigenerKnopf = $derived(!page.error && ['/', '/freunde'].includes(page.url.pathname));
 	const v = $derived(TEXTE[data.vorschau]);
 	const jahr = $derived(leseJahr(page.url.searchParams));
-	const vorschauTitel = $derived(page.url.pathname === '/runde' ? v.runde.titel(jahr) : v.seite);
+	const vorschauTitel = $derived(
+		typeof page.data.einladungsname === 'string'
+			? page.data.einladungsname
+			: page.url.pathname === '/runde'
+				? v.runde.titel(jahr)
+				: v.seite
+	);
 </script>
 
 <svelte:head>

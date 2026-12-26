@@ -17,11 +17,14 @@
 	let {
 		data,
 		adresse,
-		kopf
+		kopf,
+		name = null
 	}: {
 		data: Auswertung & { sprache: Sprache };
 		adresse: (jahr: number) => string;
 		kopf: Snippet<[{ kopiere: () => void; kopiert: boolean }]>;
+		/** Name einer offenen Einladung, steht dann über allem */
+		name?: string | null;
 	} = $props();
 	const t = $derived(TEXTE[data.sprache]);
 	const nenne = (p: { steamid: string; name: string }) => spitznamen.von(p.steamid) ?? p.name;
@@ -42,10 +45,17 @@
 	}
 </script>
 
-<svelte:head><title>{t.runde.titel(data.jahr)} – {t.seite}</title></svelte:head>
+<svelte:head>
+	<title>{name ? `${name} – ` : ''}{t.runde.titel(data.jahr)} – {t.seite}</title>
+</svelte:head>
 
 <header class="band">
-	<h1>{t.runde.titel(data.jahr)}</h1>
+	{#if name}
+		<h1>{name}</h1>
+		<p class="untertitel">{t.runde.titel(data.jahr)}</p>
+	{:else}
+		<h1>{t.runde.titel(data.jahr)}</h1>
+	{/if}
 	<Jahreswahl jahr={data.jahr} {adresse} label={t.runde.jahre} />
 	<p class="unter">
 		{#if data.leute.length}
@@ -239,6 +249,14 @@
 </main>
 
 <style>
+	h1 {
+		overflow-wrap: anywhere;
+	}
+	.untertitel {
+		margin-top: 6px;
+		font-weight: 700;
+		color: var(--messing);
+	}
 	.unter {
 		margin-block: 12px 18px;
 		font-size: 1.1rem;

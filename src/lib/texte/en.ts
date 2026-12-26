@@ -88,7 +88,7 @@ export const en: Texte = {
 				titel: 'Open invitations',
 				href: '/datenschutz',
 				absaetze: [
-					'For open invitations we store on our server who is in (SteamIDs only), who created the invitation, the year and when someone last joined. Names, pictures and Replays are still fetched fresh from Steam.',
+					'For open invitations we store on our server who is in (SteamIDs only), who created the invitation, the year, a name if they give it one, and when someone last joined. Names, pictures and Replays are still fetched fresh from Steam.',
 					'You can only join yourself, by signing in with Steam. Whoever creates an invitation brings along the people from the round and can remove others again. You can leave at any time yourself, and your SteamID is out of the invitation straight away.',
 					'60 days after the last person joined we delete the invitation completely, an empty one right away.'
 				]
@@ -150,7 +150,12 @@ export const en: Texte = {
 		austreten: 'Leave',
 		kopieren: 'Copy invitation link',
 		bis: (tag) => `Valid until ${tag}. Every new member adds another 60 days.`,
-		verwalten: 'Manage people',
+		verwalten: 'Manage invitation',
+		name: 'Name of the invitation',
+		namePlatzhalter: 'e.g. New Year’s get-together',
+		nameHinweis:
+			'Shown at the top and in the preview when someone shares the link. Leave empty for no name.',
+		speichern: 'Save',
 		entfernen: 'Remove',
 		entfernenAus: (name) => `Remove ${name} from the invitation`,
 		zuViele: 'Too many open invitations',

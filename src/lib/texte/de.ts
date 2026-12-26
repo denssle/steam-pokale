@@ -83,7 +83,7 @@ export const de = {
 				titel: 'Offene Einladungen',
 				href: '/datenschutz',
 				absaetze: [
-					'Für offene Einladungen speichern wir auf unserem Server, wer dabei ist (nur SteamIDs), wer die Einladung angelegt hat, das Jahr und wann zuletzt jemand beigetreten ist. Namen, Bilder und Rückblicke holen wir weiterhin frisch bei Steam.',
+					'Für offene Einladungen speichern wir auf unserem Server, wer dabei ist (nur SteamIDs), wer die Einladung angelegt hat, das Jahr, einen Namen, falls die Person einen vergibt, und wann zuletzt jemand beigetreten ist. Namen, Bilder und Rückblicke holen wir weiterhin frisch bei Steam.',
 					'Beitreten kann man nur selbst, mit Steam-Login. Wer eine Einladung anlegt, nimmt die Leute aus der Runde mit und kann andere wieder entfernen. Austreten kannst du jederzeit selbst, dann ist deine SteamID sofort aus der Einladung raus.',
 					'60 Tage nach dem letzten Beitritt löschen wir die Einladung komplett, eine leere sofort.'
 				]
@@ -146,7 +146,12 @@ export const de = {
 		austreten: 'Austreten',
 		kopieren: 'Einladungslink kopieren',
 		bis: (tag: string) => `Gilt bis ${tag}. Jeder Beitritt verlängert um 60 Tage.`,
-		verwalten: 'Leute verwalten',
+		verwalten: 'Einladung verwalten',
+		name: 'Name der Einladung',
+		namePlatzhalter: 'z. B. Silvester-Stammtisch',
+		nameHinweis:
+			'Steht oben und in der Vorschau, wenn jemand den Link teilt. Leer lassen für keinen Namen.',
+		speichern: 'Speichern',
 		entfernen: 'Entfernen',
 		entfernenAus: (name: string) => `${name} aus der Einladung entfernen`,
 		zuViele: 'Zu viele offene Einladungen',

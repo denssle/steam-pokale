@@ -26,6 +26,7 @@ export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 		kennung: e.kennung,
 		jahr: e.jahr,
 		eigen: e.ersteller === ich,
+		name: e.name ?? null,
 		bis: new Date(e.zuletzt + TAGE * 24 * 3600 * 1000).toISOString().slice(0, 10),
 		leute: e.leute.map((steamid) => ({
 			steamid,

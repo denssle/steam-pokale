@@ -66,6 +66,17 @@ describe('Offene Einladungen', () => {
 		expect(e.vonPerson(ANNA, T0 + 3 * TAG).map((x) => x.kennung)).toEqual([fremd, alt]);
 		expect(e.vonPerson(id(9), T0)).toEqual([]);
 	});
+	it('lassen sich nur vom Ersteller benennen, sauber und nicht zu lang', () => {
+		const e = new Einladungen();
+		const k = e.lege(ICH, [ANNA], 2026, T0)!;
+		expect(e.benenne(k, 'Fremd', ANNA)).toBe(false);
+		expect(e.benenne(k, '  Silvester\n\u0000Stammtisch  ', ICH)).toBe(true);
+		expect(e.hole(k, T0)?.name).toBe('Silvester Stammtisch');
+		e.benenne(k, '🏆'.repeat(80), ICH);
+		expect([...e.hole(k, T0)!.name!]).toHaveLength(60);
+		e.benenne(k, '   ', ICH);
+		expect(e.hole(k, T0)).not.toHaveProperty('name');
+	});
 	it('hören bei zu vielen Einladungen je Person auf', () => {
 		const e = new Einladungen();
 		for (let i = 0; i < JE_PERSON; i++) expect(e.lege(ICH, [], 2026, T0)).not.toBeNull();
@@ -75,13 +86,14 @@ describe('Offene Einladungen', () => {
 	it('überleben einen Neustart und lassen Unsinn aus der Datei weg', async () => {
 		const e = new Einladungen(datei);
 		const k = e.lege(ICH, [ANNA], 2025, T0)!;
+		e.benenne(k, 'Stammtisch', ICH);
 		e.sichere();
 		const { readFileSync, writeFileSync } = await import('node:fs');
 		const inhalt = JSON.parse(readFileSync(datei, 'utf8'));
 		inhalt['zu-kurz'] = inhalt[k];
 		writeFileSync(datei, JSON.stringify(inhalt));
 		const neu = new Einladungen(datei);
-		expect(neu.hole(k, T0)?.leute).toEqual([ANNA, ICH]);
+		expect(neu.hole(k, T0)).toMatchObject({ leute: [ANNA, ICH], name: 'Stammtisch' });
 		expect(neu.hole('zu-kurz', T0)).toBeUndefined();
 	});
 });

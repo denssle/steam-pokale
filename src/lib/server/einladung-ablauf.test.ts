@@ -117,6 +117,20 @@ describe('Offene Einladung', () => {
 		expect(await raus(ICH, ICH)).toBe('/freunde');
 		expect(einladungen.hole(k)).toBeUndefined();
 	});
+	it('lässt nur den Ersteller einen Namen vergeben', async () => {
+		const k = einladungen.lege(ICH, [ANNA], 2026)!;
+		const nenne = (von: string, name: string) =>
+			ruf(
+				actions.benennen,
+				browser(von),
+				`${O}/einladung/${k}?/benennen`,
+				{ kennung: k },
+				{ name }
+			);
+		expect(await nenne(ANNA, 'Übernahme')).toBe(403);
+		expect(await nenne(ICH, 'Stammtisch')).toBe(`/einladung/${k}`);
+		expect(einladungen.hole(k)?.name).toBe('Stammtisch');
+	});
 	it('meldet verfallene und ausgedachte Einladungen als weg', async () => {
 		for (const k of ['AAAAAAAAAAAAAAAA', '../../etc'])
 			expect(await ruf(actions.beitreten, browser(ANNA), `${O}/einladung/x`, { kennung: k })).toBe(

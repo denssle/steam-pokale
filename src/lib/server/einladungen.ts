@@ -9,11 +9,21 @@ const FRIST = TAGE * 24 * 3600 * 1000;
 export const JE_PERSON = 20;
 export const GESAMT = 5000;
 export const KENNUNG = /^[\w-]{16}$/;
+export const NAMENSLAENGE = 60;
+
+/** Ein Name in einer Zeile, ohne Steuerzeichen, nicht zu lang. Leer heißt: kein Name. */
+export const saeubereName = (name: unknown): string | undefined =>
+	typeof name === 'string'
+		? [...name.replace(/[\p{C}\s]+/gu, ' ').trim()].slice(0, NAMENSLAENGE).join('').trim() ||
+			undefined
+		: undefined;
 
 export interface Einladung {
 	ersteller: string;
 	leute: string[];
 	jahr: number;
+	/** Vergibt, wer die Einladung angelegt hat */
+	name?: string;
 	/** Letzter Beitritt in Millisekunden, ab da läuft die Frist */
 	zuletzt: number;
 }
@@ -46,7 +56,8 @@ export class Einladungen {
 					ersteller: String(e.ersteller),
 					leute,
 					jahr: Number(e.jahr),
-					zuletzt: Number(e.zuletzt)
+					zuletzt: Number(e.zuletzt),
+					...(saeubereName(e.name) && { name: saeubereName(e.name) })
 				});
 		}
 	}
@@ -103,6 +114,17 @@ export class Einladungen {
 		e.zuletzt = jetzt;
 		this.#ablage.merke();
 		return 'neu';
+	}
+
+	/** Nur wer die Einladung angelegt hat, darf sie benennen. Leer nimmt den Namen wieder weg. */
+	benenne(kennung: string, name: unknown, von: string): boolean {
+		const e = this.#alle.get(kennung);
+		if (!e || e.ersteller !== von) return false;
+		const sauber = saeubereName(name);
+		if (sauber) e.name = sauber;
+		else delete e.name;
+		this.#ablage.merke();
+		return true;
 	}
 
 	/** `von` nimmt `wer` heraus: sich selbst immer, andere nur, wenn `von` die Einladung angelegt hat. */

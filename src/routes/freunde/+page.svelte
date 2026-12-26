@@ -49,12 +49,14 @@
 				{#each data.einladungen as e (e.kennung)}
 					<li>
 						<a href="/einladung/{e.kennung}">
-							<strong>{t.runde.titel(e.jahr)}</strong>
+							<strong>{e.name ?? t.runde.titel(e.jahr)}</strong>
 							<span>
 								{t.runde.angetreten(e.leute.map((p) => spitznamen.von(p.steamid) ?? p.name))}
 							</span>
 							<small>
-								{e.eigen ? `${t.einladung.vonDir} · ` : ''}{t.einladung.gilt(t.f.tag(e.bis))}
+								{e.name ? `${e.jahr} · ` : ''}{e.eigen
+									? `${t.einladung.vonDir} · `
+									: ''}{t.einladung.gilt(t.f.tag(e.bis))}
 							</small>
 						</a>
 					</li>
