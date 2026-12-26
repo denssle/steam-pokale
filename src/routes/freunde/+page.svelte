@@ -108,7 +108,18 @@
 						{t.freunde.zuViele(gewaehlt.length - PLAETZE)}
 					</p>{/if}
 				<input type="hidden" name="j" value={data.jahr} />
-				<button disabled={zuViele || !gewaehlt.length}>{t.verleihen}</button>
+				<div class="knoepfe">
+					<button disabled={zuViele || !gewaehlt.length}>{t.verleihen}</button>
+					<button
+						class="still"
+						formmethod="POST"
+						formaction="/einladung"
+						disabled={zuViele || !gewaehlt.length}
+					>
+						{t.einladung.anlegen}
+					</button>
+				</div>
+				<p class="leise">{t.einladung.anlegenHinweis}</p>
 			</form>
 		{:else}
 			<h2>{t.freunde.niemand}</h2>
@@ -278,5 +289,8 @@
 		display: grid;
 		gap: 12px;
 		justify-items: start;
+	}
+	.knoepfe + .leise {
+		margin-top: 12px;
 	}
 </style>

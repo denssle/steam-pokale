@@ -33,6 +33,16 @@ export const de = {
 			titel: 'Da ist uns was vom Regal gefallen',
 			erklaerung: 'Das war unser Fehler, nicht deiner. Versuch es gleich noch mal.'
 		},
+		einladungWeg: {
+			titel: 'Die Einladung ist abgelaufen',
+			erklaerung:
+				'Nach 60 Tagen ohne neuen Beitritt räumen wir offene Einladungen weg, leere sofort. Frag nach einem neuen Link.'
+		},
+		zuViele: {
+			titel: 'Erst mal genug Einladungen',
+			erklaerung:
+				'Du hast schon 20 offene Einladungen. Alte verfallen 60 Tage nach dem letzten Beitritt.'
+		},
 		zurueck: 'Zur Startseite'
 	},
 
@@ -65,8 +75,17 @@ export const de = {
 				absaetze: [
 					'Wer nur vorbeischaut, bekommt kein Cookie. Deshalb gibt es auch kein Banner.',
 					'Beim Anmelden schicken wir dich zu Steam. Dein Passwort sieht nur Steam, wir erfahren nur deine SteamID. Dort gilt die [Datenschutzerklärung von Valve].',
-					'Dabei entstehen zwei Cookies: eines für den Weg zu Steam und zurück, das sich auch die Runde merkt, bei der du mitmachen willst, und nach zehn Minuten verfällt, und eines, das dich zwölf Stunden angemeldet hält. So lange merkt sich unser Server deine SteamID im Arbeitsspeicher. Beim Abmelden löschen wir beides sofort.',
+					'Dabei entstehen zwei Cookies: eines für den Weg zu Steam und zurück, das sich auch die Runde oder Einladung merkt, bei der du mitmachen willst, und nach zehn Minuten verfällt, und eines, das dich zwölf Stunden angemeldet hält. So lange merkt sich unser Server deine SteamID im Arbeitsspeicher. Beim Abmelden löschen wir beides sofort.',
 					'Stellst du die Sprache um, merkt sich das ein drittes Cookie ein Jahr lang. Spitznamen speichert dein Browser bei sich, wir bekommen sie nie.'
+				]
+			},
+			{
+				titel: 'Offene Einladungen',
+				href: '/datenschutz',
+				absaetze: [
+					'Für offene Einladungen speichern wir auf unserem Server, wer dabei ist (nur SteamIDs), wer die Einladung angelegt hat, das Jahr und wann zuletzt jemand beigetreten ist. Namen, Bilder und Rückblicke holen wir weiterhin frisch bei Steam.',
+					'Beitreten kann man nur selbst, mit Steam-Login. Wer eine Einladung anlegt, nimmt die Leute aus der Runde mit und kann andere wieder entfernen. Austreten kannst du jederzeit selbst, dann ist deine SteamID sofort aus der Einladung raus.',
+					'60 Tage nach dem letzten Beitritt löschen wir die Einladung komplett, eine leere sofort.'
 				]
 			},
 			{
@@ -113,6 +132,24 @@ export const de = {
 		ausgenommen: 'Du wirst in diesem Browser nicht mitgezählt.',
 		ohneMich: 'Mich nicht mitzählen',
 		wiederMit: 'Mich wieder mitzählen'
+	},
+
+	einladung: {
+		anlegen: 'Als offene Einladung teilen',
+		anlegenHinweis:
+			'Eine offene Einladung hat einen festen Link. Wer will, tritt mit Steam-Login selbst bei, und alle sehen immer den aktuellen Stand.',
+		kennzeichen: 'Offene Einladung',
+		beitreten: 'Beitreten',
+		beitretenAngemeldet: 'Du bist noch nicht dabei. Ein Klick genügt, der Link bleibt derselbe.',
+		dabei:
+			'Du bist dabei. Alle mit diesem Link sehen dich ab jetzt, du musst nichts weiterschicken.',
+		austreten: 'Austreten',
+		kopieren: 'Einladungslink kopieren',
+		bis: (tag: string) => `Gilt bis ${tag}. Jeder Beitritt verlängert um 60 Tage.`,
+		verwalten: 'Leute verwalten',
+		entfernen: 'Entfernen',
+		entfernenAus: (name: string) => `${name} aus der Einladung entfernen`,
+		zuViele: 'Zu viele offene Einladungen'
 	},
 
 	start: {

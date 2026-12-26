@@ -3,7 +3,15 @@
 	import { istSprache, TEXTE } from '#lib/texte/index.js';
 
 	const t = $derived(TEXTE[istSprache(page.data.sprache) ? page.data.sprache : 'de']);
-	const text = $derived(page.status === 404 ? t.fehlerseite.weg : t.fehlerseite.kaputt);
+	const text = $derived(
+		page.status === 410
+			? t.fehlerseite.einladungWeg
+			: page.status === 429
+				? t.fehlerseite.zuViele
+				: page.status === 404
+					? t.fehlerseite.weg
+					: t.fehlerseite.kaputt
+	);
 </script>
 
 <svelte:head><title>{text.titel} – {t.seite}</title></svelte:head>

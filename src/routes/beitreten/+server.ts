@@ -15,5 +15,5 @@ export const GET = ({ url, cookies, request }) => {
 		redirect(303, rundenAdresse(runde, jahr, ich));
 	}
 	if (!loginMoeglich()) redirect(303, rundenAdresse(runde, jahr));
-	schickeZuSteam(url.origin, cookies, runde, jahr);
+	schickeZuSteam(url.origin, cookies, { runde, jahr });
 };

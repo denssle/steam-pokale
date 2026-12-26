@@ -50,6 +50,11 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
   `tools/vorschaubild.html` (braucht Firefox).
 - `/beitreten?p=…&j=…`: hängt die angemeldete Person an eine Runde an, notfalls mit Umweg über den Login.
   Gespeichert wird nichts, die neue Runde steht nur im neuen Link.
+- `/einladung` (POST) und `/einladung/<kennung>`: offene Einladungen mit festem Link
+  (`src/lib/server/einladungen.ts`). Gespeichert in `~/.local/share/steam-pokale/einladungen.json`:
+  SteamIDs, Ersteller, Jahr, letzter Beitritt. Beitreten nur selbst per Login, austreten jeder,
+  entfernen nur der Ersteller. Verfällt 60 Tage nach dem letzten Beitritt, leer sofort.
+  Runde und Einladung teilen sich Auswertung (`rundenseite.ts`) und Darstellung (`Runde.svelte`).
 - `/chronik`: Strichliste je Tag (`src/lib/server/chronik.ts`), auf dem Server in
   `~/.local/share/steam-pokale/chronik.json`, also außerhalb des Programmordners. Lokal mit
   `npm run dev` nur im Arbeitsspeicher.
@@ -60,10 +65,6 @@ Felder stehen in `webui/service_salefeature.proto` im Repo SteamTracking/Protobu
 ## Offen
 
 - Test mit mindestens zwei echten Rückblicken
-- **Offene Einladung:** ein fester Link, über den man beitritt und den alle aktuell sehen, statt bei
-  jedem Beitritt einen neuen Link zu erzeugen. Braucht Speicher auf dem Server (eine JSON-Datei wie
-  bei der Chronik genügt, keine Datenbank): zufällige Kennung → SteamIDs. Vorher klären: wann
-  Einladungen verfallen, wer jemanden entfernen darf, und den Datenschutztext anpassen.
 - **Rückblick-Link statt Anmeldung:** beim Mitmachen den Link zum eigenen Rückblick oder Profil
   einfügen, wir lesen die SteamID heraus. Nur geprüfte SteamIDs übernehmen, nie fremde Adressen
   abrufen. Profil-Kurznamen (`/id/…`) bräuchten `ResolveVanityURL` mit API-Key, das ist erlaubt,

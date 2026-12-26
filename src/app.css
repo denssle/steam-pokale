@@ -120,3 +120,24 @@ button:disabled {
 	clip-path: inset(50%);
 	white-space: nowrap;
 }
+
+/* Knopfreihe und Hinweise im Kopf von Runde und Einladung */
+.knoepfe {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+}
+.still {
+	background: none;
+	color: inherit;
+	border: 2px solid currentColor;
+}
+.dazu {
+	margin-top: 12px;
+	color: #c3d6ca;
+}
+.neu {
+	margin-bottom: 18px;
+	font-weight: 700;
+	color: var(--messing);
+}

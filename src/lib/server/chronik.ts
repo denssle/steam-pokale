@@ -1,9 +1,6 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { building, dev } from '$app/env';
+import { dev } from '$app/env';
 import type { Cookies } from '@sveltejs/kit';
-import { meldung } from './abruf.js';
+import { Ablage, ablageOrt } from './ablage.js';
 
 export const EREIGNISSE = ['start', 'runden', 'anmeldungen', 'beitritte'] as const;
 export type Ereignis = (typeof EREIGNISSE)[number];
@@ -17,27 +14,18 @@ const berlin = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Berlin' });
  */
 export class Chronik {
 	#tage = new Map<string, Record<Ereignis, number>>();
-	#wartet: NodeJS.Timeout | undefined;
+	#ablage: Ablage;
 
-	constructor(private readonly datei?: string) {
-		if (!datei) return;
-		try {
-			const daten = JSON.parse(readFileSync(datei, 'utf8')) as Record<string, unknown>;
-			for (const [tag, werte] of Object.entries(daten)) {
-				const w = werte as Partial<Record<Ereignis, number>>;
-				this.#tage.set(
-					tag,
-					this.#zeile((e) => Number(w[e]) || 0)
-				);
-			}
-		} catch (fehler) {
-			if ((fehler as NodeJS.ErrnoException).code === 'ENOENT') return;
-			console.error('Chronik nicht lesbar, fange neu an:', meldung(fehler));
-			try {
-				renameSync(datei, `${datei}.kaputt`);
-			} catch {
-				// Dann überschreiben wir sie eben.
-			}
+	constructor(datei?: string) {
+		this.#ablage = new Ablage(datei, 'Chronik', 10_000, () => Object.fromEntries(this.#tage));
+		const daten = this.#ablage.lies();
+		if (!daten || typeof daten !== 'object') return;
+		for (const [tag, werte] of Object.entries(daten)) {
+			const w = werte as Partial<Record<Ereignis, number>>;
+			this.#tage.set(
+				tag,
+				this.#zeile((e) => Number(w[e]) || 0)
+			);
 		}
 	}
 
@@ -49,24 +37,11 @@ export class Chronik {
 		const zeile = this.#tage.get(tag) ?? this.#zeile(() => 0);
 		zeile[was]++;
 		this.#tage.set(tag, zeile);
-		if (this.datei) this.#wartet ??= setTimeout(() => this.sichere(), 10_000).unref();
+		this.#ablage.merke();
 	}
 
-	/** Schreibt erst daneben und tauscht dann, damit nie eine halbe Datei liegen bleibt. */
 	sichere(): void {
-		if (!this.datei || !this.#wartet) return;
-		clearTimeout(this.#wartet);
-		this.#wartet = undefined;
-		try {
-			mkdirSync(dirname(this.datei), { recursive: true });
-			writeFileSync(
-				`${this.datei}.neu`,
-				JSON.stringify(Object.fromEntries(this.#tage), null, '\t')
-			);
-			renameSync(`${this.datei}.neu`, this.datei);
-		} catch (fehler) {
-			console.error('Chronik nicht gespeichert:', meldung(fehler));
-		}
+		this.#ablage.sichere();
 	}
 
 	/** Der neueste Tag zuerst. */
@@ -77,10 +52,7 @@ export class Chronik {
 	}
 }
 
-// Außerhalb des Programmordners, den räumt jeder Deploy auf.
-const chronik = new Chronik(
-	dev || building ? undefined : join(homedir(), '.local/share/steam-pokale/chronik.json')
-);
+const chronik = new Chronik(ablageOrt('chronik.json'));
 process.on('sveltekit:shutdown', () => chronik.sichere());
 
 /** Vorschau-Abrufe, Suchmaschinen und Skripte. Das Steam-Overlay ist dagegen ein echter Browser. */

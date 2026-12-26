@@ -38,6 +38,16 @@ export const en: Texte = {
 			titel: 'Something fell off our shelf',
 			erklaerung: 'That was our fault, not yours. Try again in a moment.'
 		},
+		einladungWeg: {
+			titel: 'This invitation has expired',
+			erklaerung:
+				'We clear out open invitations 60 days after the last person joined, empty ones right away. Ask for a new link.'
+		},
+		zuViele: {
+			titel: 'That’s enough invitations for now',
+			erklaerung:
+				'You already have 20 open invitations. Old ones expire 60 days after the last person joined.'
+		},
 		zurueck: 'Back to the start'
 	},
 
@@ -70,8 +80,17 @@ export const en: Texte = {
 				absaetze: [
 					'If you’re just looking around, you get no cookies. That’s why there’s no banner either.',
 					'To sign in, we send you to Steam. Only Steam sees your password, all we learn is your SteamID. While you’re there, [Valve’s privacy policy] applies.',
-					'This creates two cookies: one for the trip to Steam and back, which also remembers the round you want to join and expires after ten minutes, and one that keeps you signed in for twelve hours. For that long, our server keeps your SteamID in memory. We delete both as soon as you sign out.',
+					'This creates two cookies: one for the trip to Steam and back, which also remembers the round or invitation you want to join and expires after ten minutes, and one that keeps you signed in for twelve hours. For that long, our server keeps your SteamID in memory. We delete both as soon as you sign out.',
 					'If you switch the language, a third cookie remembers that for a year. Nicknames are stored by your own browser, we never get them.'
+				]
+			},
+			{
+				titel: 'Open invitations',
+				href: '/datenschutz',
+				absaetze: [
+					'For open invitations we store on our server who is in (SteamIDs only), who created the invitation, the year and when someone last joined. Names, pictures and Replays are still fetched fresh from Steam.',
+					'You can only join yourself, by signing in with Steam. Whoever creates an invitation brings along the people from the round and can remove others again. You can leave at any time yourself, and your SteamID is out of the invitation straight away.',
+					'60 days after the last person joined we delete the invitation completely, an empty one right away.'
 				]
 			},
 			{
@@ -118,6 +137,23 @@ export const en: Texte = {
 		ausgenommen: 'You’re not being counted in this browser.',
 		ohneMich: 'Don’t count me',
 		wiederMit: 'Count me again'
+	},
+
+	einladung: {
+		anlegen: 'Share as open invitation',
+		anlegenHinweis:
+			'An open invitation has a fixed link. Anyone who wants to joins themselves by signing in with Steam, and everyone always sees the latest line-up.',
+		kennzeichen: 'Open invitation',
+		beitreten: 'Join',
+		beitretenAngemeldet: 'You’re not in yet. One click will do, and the link stays the same.',
+		dabei: 'You’re in. Everyone with this link sees you now, no need to send anything around.',
+		austreten: 'Leave',
+		kopieren: 'Copy invitation link',
+		bis: (tag) => `Valid until ${tag}. Every new member adds another 60 days.`,
+		verwalten: 'Manage people',
+		entfernen: 'Remove',
+		entfernenAus: (name) => `Remove ${name} from the invitation`,
+		zuViele: 'Too many open invitations'
 	},
 
 	start: {
