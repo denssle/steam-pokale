@@ -56,6 +56,16 @@ describe('Offene Einladungen', () => {
 		expect(e.nimmRaus(k, ICH, ICH)).toBe(true);
 		expect(e.hole(k, T0)).toBeUndefined();
 	});
+	it('lassen sich je Person sammeln, zuletzt Belebtes zuerst', () => {
+		const e = new Einladungen();
+		const alt = e.lege(ICH, [ANNA], 2025, T0)!;
+		const fremd = e.lege(ANNA, [BEN], 2026, T0 + TAG)!;
+		const neu = e.lege(BEN, [], 2026, T0 + 2 * TAG)!;
+		e.tritt(neu, ICH, T0 + 3 * TAG);
+		expect(e.vonPerson(ICH, T0 + 3 * TAG).map((x) => x.kennung)).toEqual([neu, alt]);
+		expect(e.vonPerson(ANNA, T0 + 3 * TAG).map((x) => x.kennung)).toEqual([fremd, alt]);
+		expect(e.vonPerson(id(9), T0)).toEqual([]);
+	});
 	it('hören bei zu vielen Einladungen je Person auf', () => {
 		const e = new Einladungen();
 		for (let i = 0; i < JE_PERSON; i++) expect(e.lege(ICH, [], 2026, T0)).not.toBeNull();

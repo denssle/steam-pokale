@@ -42,6 +42,26 @@
 
 <main class="band papier">
 	<p class="nur-vorgelesen" role="status">{kopiert ? t.freunde.kopiert : ''}</p>
+	{#if data.einladungen.length}
+		<section class="einladungen" aria-labelledby="einladungen">
+			<h2 id="einladungen">{t.einladung.meine(data.einladungen.length)}</h2>
+			<ul>
+				{#each data.einladungen as e (e.kennung)}
+					<li>
+						<a href="/einladung/{e.kennung}">
+							<strong>{t.runde.titel(e.jahr)}</strong>
+							<span>
+								{t.runde.angetreten(e.leute.map((p) => spitznamen.von(p.steamid) ?? p.name))}
+							</span>
+							<small>
+								{e.eigen ? `${t.einladung.vonDir} · ` : ''}{t.einladung.gilt(t.f.tag(e.bis))}
+							</small>
+						</a>
+					</li>
+				{/each}
+			</ul>
+		</section>
+	{/if}
 	{#if data.liste === 'privat'}
 		<h2>{t.freunde.listePrivat}</h2>
 		<p>
@@ -189,6 +209,28 @@
 		background: none;
 		color: inherit;
 		border: 2px solid currentColor;
+	}
+	.einladungen {
+		margin-bottom: 36px;
+	}
+	.einladungen ul {
+		display: grid;
+		gap: 10px;
+	}
+	.einladungen a {
+		display: grid;
+		gap: 2px;
+		padding: 12px 14px;
+		border: 1px solid var(--linie);
+		border-left: 4px solid var(--messing);
+		color: inherit;
+		text-decoration: none;
+	}
+	.einladungen a:hover strong {
+		text-decoration: underline;
+	}
+	.einladungen small {
+		color: var(--leise);
 	}
 	.hinweis {
 		background: var(--rot);

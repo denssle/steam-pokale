@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { leseJahr } from '#lib/runde.js';
+import { einladungen, TAGE } from '#lib/server/einladungen.js';
 import { leseSitzung } from '#lib/server/sitzung.js';
 import { holeFreunde, holeRueckblick, type Ergebnis } from '#lib/server/steam.js';
 import { TEXTE } from '#lib/texte/index.js';
@@ -14,6 +15,23 @@ export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 	const jahr = leseJahr(url.searchParams);
 
 	const [meins, freunde] = await Promise.all([holeRueckblick(ich, jahr), holeFreunde(ich)]);
+	const t = TEXTE[locals.sprache];
+	// Namen kennen wir aus der Freundesliste, alle anderen heißen „Spieler 1234“.
+	const bekannt = new Map(
+		freunde.status === 'ok' ? freunde.freunde.map((f) => [f.steamid, f.name]) : []
+	);
+	bekannt.set(ich, meins.name);
+	/** Nur für die angemeldete Person selbst: ihre offenen Einladungen */
+	const meineEinladungen = einladungen.vonPerson(ich).map((e) => ({
+		kennung: e.kennung,
+		jahr: e.jahr,
+		eigen: e.ersteller === ich,
+		bis: new Date(e.zuletzt + TAGE * 24 * 3600 * 1000).toISOString().slice(0, 10),
+		leute: e.leute.map((steamid) => ({
+			steamid,
+			name: bekannt.get(steamid) || t.spieler(steamid.slice(-4))
+		}))
+	}));
 	const zeige = ({ steamid, name, bild }: Ergebnis) => ({
 		steamid,
 		name: name || TEXTE[locals.sprache].spieler(steamid.slice(-4)),
@@ -23,6 +41,7 @@ export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 		return {
 			jahr,
 			ich,
+			einladungen: meineEinladungen,
 			meins: meins.status,
 			liste: freunde.status,
 			offen: [],
@@ -43,6 +62,7 @@ export const load: PageServerLoad = async ({ cookies, locals, url }) => {
 	return {
 		jahr,
 		ich,
+		einladungen: meineEinladungen,
 		meins: meins.status,
 		liste: 'ok' as const,
 		offen: ergebnisse

@@ -149,7 +149,11 @@ export const de = {
 		verwalten: 'Leute verwalten',
 		entfernen: 'Entfernen',
 		entfernenAus: (name: string) => `${name} aus der Einladung entfernen`,
-		zuViele: 'Zu viele offene Einladungen'
+		zuViele: 'Zu viele offene Einladungen',
+		meine: (n: number) =>
+			n === 1 ? 'Deine offene Einladung' : `Deine ${zahl(n)} offenen Einladungen`,
+		vonDir: 'von dir angelegt',
+		gilt: (tag: string) => `gilt bis ${tag}`
 	},
 
 	start: {

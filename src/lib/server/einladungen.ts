@@ -65,6 +65,15 @@ export class Einladungen {
 		return e && { ...e, leute: [...e.leute] };
 	}
 
+	/** Wo jemand dabei ist oder was jemand angelegt hat, zuletzt Belebtes zuerst. */
+	vonPerson(wer: string, jetzt = Date.now()): (Einladung & { kennung: string })[] {
+		this.raeume(jetzt);
+		return [...this.#alle]
+			.filter(([, e]) => e.ersteller === wer || e.leute.includes(wer))
+			.map(([kennung, e]) => ({ kennung, ...e, leute: [...e.leute] }))
+			.sort((a, b) => b.zuletzt - a.zuletzt);
+	}
+
 	/** Die Runde als Einladung, wer sie anlegt, kommt dazu. null: zu viele offene Einladungen. */
 	lege(ersteller: string, leute: string[], jahr: number, jetzt = Date.now()): string | null {
 		this.raeume(jetzt);

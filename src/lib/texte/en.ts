@@ -153,7 +153,10 @@ export const en: Texte = {
 		verwalten: 'Manage people',
 		entfernen: 'Remove',
 		entfernenAus: (name) => `Remove ${name} from the invitation`,
-		zuViele: 'Too many open invitations'
+		zuViele: 'Too many open invitations',
+		meine: (n) => (n === 1 ? 'Your open invitation' : `Your ${zahl(n)} open invitations`),
+		vonDir: 'created by you',
+		gilt: (tag) => `valid until ${tag}`
 	},
 
 	start: {
